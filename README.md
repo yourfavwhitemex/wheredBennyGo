@@ -1,0 +1,36 @@
+# Where'd Benny Go?
+
+**A MEXGAMING GAME**
+
+Benny wandered off with the car keys. Find him in a crowd that never stops moving.
+
+Play: https://yourfavwhitemex.github.io/wheredBennyGo/
+
+- Six places, plus an endless hunt
+- Starts on the whole map. Tap or pinch to zoom in, then tap a person to grab them
+- Three random side missions every play
+- Explosions, UFOs and a giant chicken. Benny notices none of it
+
+Plain HTML and JavaScript, no build step. To run it on a computer, serve the folder (for example `python3 -m http.server`) and open it in a browser. Add `?dev` to the address for the debug hook `__g`.
+
+## Files
+
+| File | What it does |
+|---|---|
+| `game.js` | Crowd, camera, taps, mayhem, side missions, menus |
+| `levels.js` | The six places |
+| `art.js` | Draws every person, costume and animal |
+| `gl.js` | Lighting and effects |
+| `audio.js`, `snd/` | Songs and sounds |
+| `data.js`, `*.png` | Sprite sheets and where things sit on them |
+
+## Credits
+
+- Music: original, made for this game
+- Voice blips: HAP 8-Bit SFX & Music Pack, Hunter Audio Production. Licensed for use in this game. Please don't reuse the sounds on their own
+- Rain and thunder: Weather Elements Freebie, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), trimmed and compressed
+- Props: Kenney and KayKit 3D kits (CC0) and a beach prop kit, rendered to pixel art
+- Other sounds: Kenney (CC0)
+- Skies: Poly Haven (CC0)
+- Explosions, confetti and fireworks: [pixelfx](https://github.com/patch-gg/pixelfx) (MIT)
+- Type: Jersey 10 and Jersey 25 (SIL Open Font License)

@@ -1,0 +1,120 @@
+// Six locations. Each one paints its ground, places props and sets the crowd and its twist.
+const seeded=s=>()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+const W0=720,H0=1120;
+const G={ // ground brushes
+  fill(g,c,x=0,y=0,w=W0,h=H0){g.fillStyle=c;g.fillRect(x,y,w,h)},
+  speck(g,R,cs,n,x=0,y=0,w=W0,h=H0,s=2){for(let i=0;i<n;i++){g.fillStyle=cs[R()*cs.length|0];g.fillRect(x+R()*w|0,y+R()*h|0,1+R()*s|0,1)}},
+  blob(g,R,c,cx,cy,rx,ry){g.fillStyle=c;for(let y=-ry;y<=ry;y+=2){const w=rx*Math.sqrt(1-(y/ry)**2)*(0.9+R()*.12);g.fillRect(cx-w|0,cy+y|0,w*2|0,2)}},
+  crack(g,R,c,x,y,n){g.fillStyle=c;for(let i=0;i<n;i++){g.fillRect(x|0,y|0,2,1);x+=R()*3;y+=R()*3-1.2}},
+  tiles(g,a,b,s,x,y,w,h){for(let j=0;j*s<h;j++)for(let i=0;i*s<w;i++){g.fillStyle=(i+j)%2?a:b;g.fillRect(x+i*s,y+j*s,Math.min(s,w-i*s),Math.min(s,h-j*s))}},
+  planks(g,R,x,y,w,h,cs,gap){for(let j=0;j<h;j+=9){let i=-R()*60;while(i<w){const l=50+R()*40;g.fillStyle=cs[R()*cs.length|0];const a=Math.max(0,i),b=Math.min(w,i+l);if(b>a)g.fillRect(x+a|0,y+j,b-a|0,8);g.fillStyle=gap;g.fillRect(x+Math.min(w-1,i+l)|0,y+j,1,8);i+=l+1}g.fillStyle=gap;g.fillRect(x,y+j+8,w,1)}},
+  grass(g,R,x,y,w,h,a='#5fa03a',b='#4f8f34',c='#7dba4a'){G.fill(g,a,x,y,w,h);for(let i=0;i<w*h/420;i++)G.blob(g,R,R()<.6?b:c,x+R()*w,y+R()*h,3+R()*9,2+R()*4);
+    for(let i=0;i<w*h/160;i++){const px=x+R()*w|0,py=y+R()*h|0;g.fillStyle=R()<.5?c:'#3f7a2c';g.fillRect(px,py,1,2);g.fillRect(px+2,py+1,1,1)}}
+};
+const LEVELS=[
+{ id:'swap',name:'The swap meet',paper:'#ffe100',time:120,crowd:264,looks:7,music:'t_swap',
+  twist:'He said he was “just looking.” That was an hour ago.',
+  quip:'What? I was about to buy a second waffle iron.',
+  ground(g,R){G.fill(g,'#8d8a8c');G.speck(g,R,['#9a979a','#807d80','#a5a1a2','#77747a'],16000);
+    for(let i=0;i<26;i++)G.blob(g,R,'#847f84',R()*W0,R()*H0,14+R()*30,6+R()*10);
+    for(let i=0;i<26;i++)G.crack(g,R,'#6d6a72',R()*W0,R()*H0,12+R()*26);
+    g.fillStyle='#e9dfa8';for(const y of[60,1010])for(let x=26;x<W0;x+=46){g.fillRect(x,y,2,62)}
+    for(const y of[330,540,750])for(let x=30;x<W0;x+=46)for(let k=0;k<34;k+=1)if(R()<.72)g.fillRect(x,y+k,2,1);
+    G.fill(g,'#c9b48a',0,0,W0,40);G.speck(g,R,['#b59d70','#dcc9a0','#a58c60'],1500,0,0,W0,40);G.fill(g,'#d9d4c8',0,40,W0,5);G.fill(g,'#a7a29a',0,45,W0,2);
+    for(let i=0;i<60;i++){g.fillStyle=['#f2f0e6','#e8442e','#ffc21f'][i%3];g.fillRect(R()*W0|0,130+R()*860|0,3,2)}},
+  props(P,R){ const cars=['sedan0','suv0','truck0','hatch0','van0','sedan1'];
+    for(let i=0;i<15;i++){if(i%7!==3)P(cars[R()*6|0],50+i*46,118);if(i%6!==2&&(i<6||i>8))P(cars[R()*6|0],50+i*46,1072)}
+    for(let x=70;x<W0;x+=150)P(x%300<150?'treeL':'palm6',x,40);
+    const kinds=['stallR','stallG','rack','stallR','ctable','fruit','stallG','boxes','dflow','stallR','bread','rack','stallG','ctable'];let k=0;
+    for(const[y,off]of[[262,0],[462,36],[668,0],[872,36]])for(let i=0;i<6;i++){if((i===3&&off===0)||(i===5&&off))continue;const x=80+off+i*112;
+      P(kinds[k++%kinds.length],x,y,{poi:1});if(R()<.5)P(pick(['box','cone','trash']),x+38,y-4)}
+    P('hotdog',416,262,{poi:1});P('drinks',672,462,{poi:1});P('hotdog',416,668,{poi:1});P('info',672,872,{poi:1});},
+  bunting:[[30,190,350,190],[370,190,690,190],[30,596,350,596],[370,596,690,596]]},
+
+{ id:'beach',name:'The boardwalk',paper:'#4fc8ff',time:130,crowd:299,looks:14,music:'t_beach',sea:196,skaters:12,
+  twist:'Skaters come through fast. He’s wearing a windbreaker at the beach, so that helps.',
+  quip:'I got sand in the keys. Is that bad?',
+  ground(g,R){G.fill(g,'#1f86c9',0,0,W0,210);G.fill(g,'#2f9fd8',0,90,W0,60);G.fill(g,'#49bbe2',0,150,W0,46);
+    G.fill(g,'#f0d394',0,196,W0,400);G.fill(g,'#d2ac6c',0,190,W0,18);G.speck(g,R,['#e2c07c','#f8e2ae','#d9b36c'],15000,0,210,W0,380);
+    for(let i=0;i<60;i++)G.blob(g,R,'#e6c681',R()*W0,230+R()*340,8+R()*22,3+R()*5);
+    const tw=['#e8442e','#1f7fd6','#2f9e57','#f58bb0','#ffc21f'];for(let i=0;i<34;i++){const x=24+R()*655|0,y=250+R()*210|0,c=tw[R()*5|0];G.fill(g,'#caa262',x+1,y+2,17,26);G.fill(g,c,x,y,17,26);G.fill(g,'#f2f0e6',x,y+4,17,2);G.fill(g,'#f2f0e6',x,y+20,17,2)}
+    G.planks(g,R,0,596,W0,214,['#b98a58','#c4955f','#ad7e4e','#bd9060'],'#8a5f3a');G.fill(g,'#6e4a2e',0,592,W0,4);G.fill(g,'#6e4a2e',0,810,W0,5);
+    G.fill(g,'#6f6f7a',0,815,W0,74);G.speck(g,R,['#7a7a86','#64646e'],2500,0,815,W0,74);g.fillStyle='#ffd21f';for(let x=0;x<W0;x+=34)g.fillRect(x,851,18,2);
+    G.grass(g,R,0,889,W0,H0-889);G.fill(g,'#d8d2c4',0,960,W0,44);G.speck(g,R,['#c9c2b2','#e6e0d2'],1500,0,960,W0,44);g.fillStyle='#b9b2a2';for(let x=0;x<W0;x+=44)g.fillRect(x,960,1,44)},
+  props(P,R){ P('sail',180,120,{solid:0});P('boat',420,96,{solid:0});P('sail',620,150,{solid:0});
+    for(let i=0;i<12;i++){const x=54+i*55+R()*16,y=290+R()*200;P(['bum1','bum2','bum3'][i%3],x,y,{poi:R()<.5});P(['chair1','chair3','chair5'][R()*3|0],x+26,y+6)}
+    P('lg2',300,268);P('cabin',590,330);P('surf1',90,560);P('surf4',108,562);P('surf1',690,560);
+    P('shop2',90,628,{poi:1});P('shop1',214,628,{poi:1});P('drinks',312,628,{poi:1});P('shop2',432,628,{poi:1});P('hotdog',546,628,{poi:1});P('shop1',650,628,{poi:1});
+    for(let x=60;x<W0;x+=170){P('bench',x,806,{poi:1});P(['palm3','palm6','palm9','palm1'][(x/170|0)%4],x+80,822);P('trash',x+34,804)}
+    for(let x=80;x<W0;x+=210){P('palm9',x,948);P('picnic1',x+100,940,{poi:1})}
+    for(let x=50;x<W0;x+=130)P(['picnic2','tree','flowers','treeL','bench'][(x/130|0)%5],x,1086,{poi:R()<.6})}},
+
+{ id:'arcade',name:'The arcade',paper:'#ff6fb0',time:130,crowd:290,looks:20,music:'t_arcade',dance:1,
+  twist:'When the dance song hits, everybody dances. Benny has never once been on beat.',
+  quip:'I have ONE token left. One. Give me a minute.',
+  light:{amb:[188,176,232],pools:R=>{const a=[];for(let x=90;x<W0;x+=130)for(let y=210;y<H0;y+=165)a.push([x,y,96,x/130%3|0]);return a}},
+  ground(g,R){G.fill(g,'#2e2352');G.speck(g,R,['#3a2d66','#261c46'],9000);
+    const c=['#ff5fa2','#28d0d8','#ffd21f','#7be04a','#9a6bff'];
+    for(let i=0;i<520;i++){const x=R()*W0|0,y=90+R()*(H0-90)|0;g.fillStyle=c[R()*5|0];const k=R()*4|0;
+      if(k===0)for(let j=0;j<9;j++)g.fillRect(x+j*2,y+(Math.sin(j*1.3)*2.4|0),2,2);else if(k===1){for(let j=0;j<5;j++)g.fillRect(x-j,y+j,j*2+1,1)}else if(k===2){g.fillRect(x,y,7,2);g.fillRect(x+5,y+2,2,5);g.fillRect(x+5,y+5,6,2)}else{g.fillRect(x+1,y,3,1);g.fillRect(x,y+1,1,3);g.fillRect(x+4,y+1,1,3);g.fillRect(x+1,y+4,3,1)}}
+    G.fill(g,'#4a3c86',0,0,W0,92);for(let y=0;y<90;y+=12)G.fill(g,'#54459a',0,y,W0,2);G.fill(g,'#28d0d8',0,64,W0,3);G.fill(g,'#ff5fa2',0,70,W0,3);G.fill(g,'#1c1438',0,88,W0,6);
+    G.fill(g,'#15102a',258,496,204,164)},
+  floor:[260,498,10,8,20],
+  props(P,R){ const m=['arcade','slot','pinball','arcade','claw','arcade','vend','ticket'];let k=0;
+    for(let x=34;x<W0-20;x+=36)P(m[k++%8],x,116,{poi:k%2});
+    for(const y of[268,412,770,914])for(let b=0;b<3;b++)for(let i=0;i<6;i++){if((y===412||y===770)&&b===1&&0)continue;P(m[(k+++b)%8],62+b*226+i*29,y,{poi:i%2})}
+    for(const x of[52,140,580,668]){P('airhockey',x,540,{poi:1});P('hoops',x,640,{poi:1})}
+    P('dance',214,560,{poi:1});P('dance',506,560,{poi:1});P('wheel',360,1050,{poi:1});
+    for(let x=50;x<310;x+=62)P('prizes',x,1050,{poi:1});for(let x=430;x<700;x+=62)P(x%124<62?'prizes':'gacha',x,1050,{poi:1});}},
+
+{ id:'fair',name:'The county fair',paper:'#ff9a2e',time:140,crowd:299,looks:20,music:'t_fair',fireworks:1,
+  twist:'It’s dark out there. Watch the crowd when the fireworks go off.',
+  quip:'They let me ride it eleven times. Eleven.',
+  light:{amb:[62,58,134],pools:R=>{const a=[];for(const[x,y]of LAMPS)a.push([x,y,104,0]);for(const[x,y,r]of[[165,330,150],[545,330,150],[360,560,110],[120,650,100],[600,650,100],[360,850,120],[150,930,90],[570,930,90]])a.push([x,y,r,0]);return a}},
+  ground(g,R){G.grass(g,R,0,0,W0,H0,'#5c9440','#4c8236','#74aa4c');
+    const d='#c9a26a';const path=(x,y,w,h)=>{G.fill(g,'#a98450',x-2,y-2,w+4,h+4);G.fill(g,d,x,y,w,h);G.speck(g,R,['#b88f58','#d9b57e','#a98450'],w*h/60|0,x,y,w,h);for(let i=0;i<(w+h)/6;i++){G.blob(g,R,d,x+R()*w,R()<.5?y:y+h,6,3);G.blob(g,R,d,R()<.5?x:x+w,y+R()*h,3,6)}};
+    path(40,350,640,92);path(40,690,640,92);path(300,120,120,980);path(40,350,70,430);path(610,350,70,430);path(100,960,520,70);
+    for(let i=0;i<70;i++){g.fillStyle=['#f2f0e6','#e8442e','#ffc21f'][i%3];g.fillRect(50+R()*620|0,355+R()*420|0,3,2)}},
+  props(P,R){ P('tent',165,330,{poi:1});P('ferris',545,326,{poi:1});P('gate',360,1098,{solid:0});
+    for(const[k,x,y]of[['hotdog',150,560],['drinks',217,560],['wheel',274,556],['stallR',452,560],['hoops',502,556],['hotdog',558,560],
+      ['stallG',150,880],['drinks',213,880],['prizes',270,876],['stallR',452,880],['wheel',506,876],['bread',554,876],['drinks',612,880],
+      ['toilets',62,900],['info',678,900],['picnic1',150,660],['picnic2',240,660],['picnic1',470,660],['picnic2',560,660],['stallG',668,250]])P(k,x,y,{poi:1});
+    for(const[x,y]of LAMPS)P('lantern',x,y);
+    for(let x=40;x<W0;x+=92)P(x%184<92?'treeL':'tree',x,70+(x*7%30));for(let x=40;x<280;x+=80){P('tree',x,1090);P('treeL',x+410,1092)}
+    P('bench',130,1060,{poi:1});P('bench',590,1060,{poi:1})},
+  strings:[[110,470,290,470],[430,470,610,470],[290,470,430,470],[110,800,290,800],[430,800,610,800],[290,800,430,800],[300,950,420,950]]},
+
+{ id:'rain',name:'Rained-out block party',paper:'#8fe04a',time:140,crowd:290,looks:20,music:'t_rain',rain:1,umb:.6,
+  twist:'Umbrellas everywhere. Benny didn’t bring one. Benny never brings one.',
+  quip:'It’s a WINDbreaker. Nobody said anything about rain.',
+  light:{amb:[128,134,186],pools:R=>[60,230,400,570].flatMap(x=>[[x,300,92,0],[x+80,720,92,0]]).concat([[150,560,90,0],[360,560,90,0],[580,560,90,0],[220,930,80,0],[490,930,80,0]])},
+  ground(g,R){G.fill(g,'#5b5a68');G.speck(g,R,['#666574','#504f5c','#6f6e7e'],14000);
+    G.fill(g,'#a7a3a6',0,190,W0,120);G.fill(g,'#a7a3a6',0,880,W0,240);g.fillStyle='#8f8b90';for(let x=0;x<W0;x+=40){g.fillRect(x,190,1,120);g.fillRect(x,880,1,240)}for(const y of[230,270,920,960,1000,1040,1080])g.fillRect(0,y,W0,1);
+    G.fill(g,'#d2cdca',0,306,W0,4);G.fill(g,'#7d7a80',0,310,W0,3);G.fill(g,'#d2cdca',0,877,W0,4);G.fill(g,'#7d7a80',0,874,W0,3);
+    g.fillStyle='#d9b83a';for(let x=0;x<W0;x+=60)g.fillRect(x,594,34,3);
+    for(const x of[70,616])for(let y=330;y<860;y+=18){g.fillStyle='#c9c6c8';g.fillRect(x,y,34,8)}
+    for(let i=0;i<40;i++){const x=R()*W0,y=330+R()*520,r=10+R()*26;G.blob(g,R,'#46506e',x,y,r,r*.36);G.blob(g,R,'#5f7096',x-2,y-1,r*.7,r*.2);g.fillStyle='#a9bfe0';g.fillRect(x-r*.3|0,y-2|0,r*.4|0,1)}},
+  props(P,R){ let x=61;for(const k of'ABCDFH')P('bld'+k,x,204),x+=119.6;
+    for(let i=0;i<4;i++){P('streetl',60+i*170,304);P('streetl',140+i*170,884)}
+    for(const[k,x]of[['hotdog',104],['stallG',184],['shop1',498],['stallR',588],['drinks',662]])P(k,x,470,{poi:1});
+    for(const[k,x]of[['stallR',100],['bread',172],['fruit',232],['stallG',300],['drinks',432],['dflow',500],['stallR',566],['hotdog',642]])P(k,x,716,{poi:1});
+    P('taxi',340,404);P('delivery',160,850);P('police',590,846);P('sedan',370,850);P('dumpster',44,310);P('hydrant',300,304);P('hydrant',640,304);
+    for(let x=60;x<W0;x+=112)P(['tree','bench','treeL','trash','bench','tree','hydrant','treeL'][(x/112|0)%8],x,980,{poi:1});
+    for(const x of[150,360,570])P('picnic2',x,1076,{poi:1});for(const x of[50,255,465,675])P('treeL',x,1090);P('cone',284,410);P('cone',396,410)}},
+
+{ id:'finale',name:'Everybody is Benny',paper:'#b08cff',time:150,crowd:326,looks:0,music:'t_finale',clones:1,
+  twist:'Somebody at the swap meet sold two hundred copies of his outfit. Only the real one has the mustache AND tan shorts AND the yellow fanny pack.',
+  quip:'I’ve never felt so understood.',
+  ground(g,R){G.grass(g,R,0,0,W0,H0);const p='#e0d4b8';
+    const ring=(r,ry,c)=>{g.fillStyle=c;for(let y=-ry;y<=ry;y++){const w=r*Math.sqrt(1-(y/ry)**2)|0;g.fillRect(360-w,540+y,w*2,1)}};
+    G.fill(g,'#b8a888',316,0,88,H0);G.fill(g,'#b8a888',0,500,W0,84);G.fill(g,'#b8a888',50,180,620,60);G.fill(g,'#b8a888',50,860,620,60);G.fill(g,'#b8a888',50,180,60,740);G.fill(g,'#b8a888',610,180,60,740);ring(206,138,'#b8a888');
+    G.fill(g,p,319,0,82,H0);G.fill(g,p,0,503,W0,78);G.fill(g,p,53,183,614,54);G.fill(g,p,53,863,614,54);G.fill(g,p,53,183,54,734);G.fill(g,p,613,183,54,734);ring(203,135,p);
+    g.fillStyle='#d0c2a2';for(let i=0;i<2600;i++){const x=R()*W0|0,y=R()*H0|0;const d=g.getImageData?1:1;if((x>319&&x<400)||(y>503&&y<580)||(((x-360)/203)**2+((y-540)/135)**2<1))g.fillRect(x,y,2,1)}
+    for(let r=60;r<200;r+=26){g.fillStyle='#cdbf9e';for(let a=0;a<360;a+=1.2)g.fillRect(360+Math.cos(a/57.3)*r|0,540+Math.sin(a/57.3)*r*.665|0,1,1)}},
+  props(P,R){ P('fountain',360,580,{jet:1});
+    for(const[x,y]of[[206,470],[514,470],[236,640],[484,640]])P('bench',x,y,{poi:1});
+    for(const[k,x,y]of[['hotdog',165,300],['drinks',238,300],['stallR',474,300],['stallG',548,300],['picnic1',150,415],['picnic2',228,372],['picnic1',492,372],['picnic2',568,415],['picnic1',150,730],['picnic2',236,784],['picnic1',484,784],['picnic2',568,730],['hotdog',165,840],['info',556,840],['drinks',500,1010],['stallR',226,1010]])P(k,x,y,{poi:1});
+    for(let i=0;i<46;i++){const x=R()*W0,y=60+R()*1040;if(Math.abs(x-360)<74||Math.abs(y-560)<80||((x-360)/230)**2+((y-540)/165)**2<1||(x>30&&x<690&&(Math.abs(y-220)<56||Math.abs(y-900)<56))||((Math.abs(x-80)<48||Math.abs(x-640)<48)&&y>170&&y<930))continue;P(['treeL','tree','flowers','treeL','flowers'][i%5],x,y,{gap:1})}
+    for(const[x,y]of[[310,250],[410,250],[310,850],[410,850],[120,490],[120,600],[600,490],[600,600]])P('lantern',x,y)}}
+];
+const LAMPS=[345,460,690,800].flatMap(y=>[110,290,430,610].map(x=>[x,y])).concat([[290,950],[430,950],[290,1050],[430,1050]]);
