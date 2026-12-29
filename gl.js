@@ -27,7 +27,7 @@ const persist=()=>{try{localStorage.setItem('benny-fx',JSON.stringify(on))}catch
 /* ---------- shader text ---------- */
 const HEAD=`#version 300 es
 precision highp float;precision highp int;precision highp sampler2D;precision highp sampler3D;
-uniform vec2 uO,uV,uR;uniform float uT;uniform int uF,uTier;
+uniform vec2 uO,uV,uR,uW;uniform float uT;uniform int uF,uTier;
 const float cE=${cE},sE=${sE};const float M=${M}.;
 bool fx(int i){return (uF>>i&1)==1;}
 float h21(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
@@ -60,7 +60,7 @@ const SHAD=HEAD+SRC+`out vec4 o;void main(){if(alb().a<.5)discard;float h=max(vH
 const REFL=HEAD+SRC+`uniform vec3 uAmb,uSun;out vec4 o;void main(){vec4 a=alb();if(a.a<.5||vH<0.)discard;o=vec4(min(lin(a.rgb)*(uAmb+uSun*.55+v3.w*2.),1.),1.);o.rgb=sqrt(o.rgb);}`;
 // procedural noise shapes every ground surface: height -> normal, plus how rough it is
 const GBAKE=HEAD+`uniform sampler2D uA,uK;out vec4 o;
-float lum(ivec2 p){return dot(texelFetch(uA,clamp(p,ivec2(0),ivec2(${W0-1},${H0-1})),0).rgb,vec3(.3,.6,.1));}
+float lum(ivec2 p){return dot(texelFetch(uA,clamp(p,ivec2(0),ivec2(uW)-1),0).rgb,vec3(.3,.6,.1));}
 float hgt(vec2 p,int k){float l=lum(ivec2(p));float g=h21(floor(p));
  if(k==0||k==8)return fbm(p*.16)*1.6+g*.55+l*2.5;
  if(k==1)return sin((p.y*.42+fbm(p*.035)*11.))*.42+fbm(p*.05)*3.2+g*.4+l;
@@ -88,7 +88,7 @@ void main(){vec2 p=floor(gl_FragCoord.xy);vec2 cs=vc.xy;vec2 c=floor((p-vr.xy)/c
  float pack=sk>.5?1.:ma>1.?.62+.38*(ma-1.):ma*.6;o=vec4(n*.5+.5,ao,pack);}`;
 const GROUND=HEAD+`uniform sampler2D uA,uG;uniform vec4 uFloor;uniform float uDance,uPud,uSea,uRain;layout(location=0)out vec4 o0;layout(location=1)out vec4 o1;layout(location=2)out vec4 o2;
 void main(){ivec2 q=ivec2(gl_FragCoord.xy);vec2 p=vec2(q)+uO;ivec2 w=ivec2(p);
- ivec2 wm=ivec2(${W0},${H0});if(any(lessThan(w,ivec2(0)))||any(greaterThanEqual(w,wm))){ivec2 m=abs(w);m=ivec2(m.x>=wm.x?2*wm.x-2-m.x:m.x,m.y>=wm.y?2*wm.y-2-m.y:m.y);vec2 ov=max(vec2(-w),vec2(w-wm+1));o0=vec4(texelFetch(uA,clamp(m,ivec2(0),wm-1),0).rgb*mix(.5,.26,clamp(max(ov.x,ov.y)/90.,0.,1.)),0);o1=vec4(.5,.87,1,1);o2=vec4(0,0,.5,.5);return;}
+ ivec2 wm=ivec2(uW);if(any(lessThan(w,ivec2(0)))||any(greaterThanEqual(w,wm))){ivec2 m=abs(w);m=ivec2(m.x>=wm.x?2*wm.x-2-m.x:m.x,m.y>=wm.y?2*wm.y-2-m.y:m.y);vec2 ov=max(vec2(-w),vec2(w-wm+1));o0=vec4(texelFetch(uA,clamp(m,ivec2(0),wm-1),0).rgb*mix(.5,.26,clamp(max(ov.x,ov.y)/90.,0.,1.)),0);o1=vec4(.5,.87,1,1);o2=vec4(0,0,.5,.5);return;}
  vec3 c=texelFetch(uA,w,0).rgb;vec4 g=texelFetch(uG,w,0);int k=int(g.a*255./20.+.5);vec2 d=(g.rg-.5)*2./.33;float ro=g.b,em=0.,rf=0.;
  if(fx(0)){float f=fbm(p*.018)*.6+fbm(p*.11)*.4;c*=.86+.28*f;}
  if(k==7)rf=.55;
@@ -178,7 +178,7 @@ const okF=()=>gl.checkFramebufferStatus(gl.FRAMEBUFFER)===gl.FRAMEBUFFER_COMPLET
 function targets(w,h){if(w<=RW&&h<=RH)return;w=Math.max(w,RW);h=Math.max(h,RH);for(const k in rt){gl.deleteTexture(rt[k].t);rt[k].f&&gl.deleteFramebuffer(rt[k].f)}RW=w;RH=h;rt={};
   const add=(k,W,H,fmt,fl)=>{rt[k]={t:tex(W,H,fmt,fl)}};add('g0',w,h,gl.RGBA8);add('g1',w,h,gl.RGBA8);add('g2',w,h,gl.RGBA8);rt.g0.f=fbo([rt.g0.t,rt.g1.t,rt.g2.t]);
   add('sh',w+2*M,h+2*M,gl.RGBA8);rt.sh.f=fbo([rt.sh.t]);add('re',w,h,gl.RGBA8,gl.LINEAR);rt.re.f=fbo([rt.re.t]);add('vo',w,h,hdr,gl.LINEAR);rt.vo.f=fbo([rt.vo.t]);add('c',w,h,hdr);rt.c.f=fbo([rt.c.t]);add('p',w,h,gl.RGBA8);rt.p.f=fbo([rt.p.t])}
-let cur;function use(n){cur=P[n];gl.useProgram(cur.p);const u=cur.u;gl.uniform2f(u.uO,V.ox,V.oy);gl.uniform2f(u.uV,V.w,V.h);gl.uniform2f(u.uR,RW,RH);gl.uniform1f(u.uT,V.t);gl.uniform1i(u.uF,V.flags);gl.uniform1i(u.uTier,tier);return u}
+let cur;function use(n){cur=P[n];gl.useProgram(cur.p);const u=cur.u;gl.uniform2f(u.uO,V.ox,V.oy);gl.uniform2f(u.uV,V.w,V.h);gl.uniform2f(u.uR,RW,RH);gl.uniform2f(u.uW,W0,H0);gl.uniform1f(u.uT,V.t);gl.uniform1i(u.uF,V.flags);gl.uniform1i(u.uTier,tier);return u}
 function bind(u,o){let i=0;for(const k in o){gl.activeTexture(gl.TEXTURE0+i);gl.bindTexture(k==='uLut'?gl.TEXTURE_3D:gl.TEXTURE_2D,o[k]);gl.uniform1i(u[k],i++)}}
 function inst(data,n,k=4){gl.bindBuffer(gl.ARRAY_BUFFER,ibuf);gl.bufferData(gl.ARRAY_BUFFER,data.subarray(0,n*16),gl.STREAM_DRAW);for(let i=0;i<4;i++){gl.enableVertexAttribArray(i);gl.vertexAttribPointer(i,4,gl.FLOAT,false,64,i*16);gl.vertexAttribDivisor(i,1)}gl.drawArraysInstanced(gl.TRIANGLES,0,6,n)}
 const V={ox:0,oy:0,w:1,h:1,t:0,flags:0};
@@ -211,8 +211,8 @@ function setLut(g){if(T.lut)gl.deleteTexture(T.lut);const N=16,d=new Uint8Array(
 const hex=c=>{const n=parseInt(c.slice(1),16);return[(n>>16)/255,(n>>8&255)/255,(n&255)/255]};
 function setWorld(w){world=w;look=Object.assign({},LOOKS_GL[w.L.id]);parts=[];setLut(look.grade);setSky(look.env);
   // ground
-  if(!T.ga){T.ga=tex(W0,H0,gl.RGBA8);T.gk=tex(W0,H0,gl.RGBA8);T.gn=tex(W0,H0,gl.RGBA8);rtg=fbo([T.gn])}
-  upload(T.ga,w.ground);const kc=mk(W0,H0),kg=kc.getContext('2d');KINDMAP[w.L.id]((k,x,y,W,H)=>{const v=KIND[k]*20;kg.fillStyle=`rgb(${v},${v},${v})`;kg.fillRect(x,y,W,H)},kg);upload(T.gk,kc);
+  if(T.gw!==W0||T.gh!==H0){if(T.ga){gl.deleteTexture(T.ga);gl.deleteTexture(T.gk);gl.deleteTexture(T.gn);gl.deleteFramebuffer(rtg)}T.gw=W0;T.gh=H0;T.ga=tex(W0,H0,gl.RGBA8);T.gk=tex(W0,H0,gl.RGBA8);T.gn=tex(W0,H0,gl.RGBA8);rtg=fbo([T.gn])}
+  upload(T.ga,w.ground);const kc=mk(W0,H0),kg=kc.getContext('2d');(w.L.kind||KINDMAP[w.L.id])((k,x,y,W,H)=>{const v=KIND[k]*20;kg.fillStyle=`rgb(${v},${v},${v})`;kg.fillRect(x,y,W,H)},kg);upload(T.gk,kc);
   gl.disable(gl.BLEND);gl.bindVertexArray(vaoFs);gl.bindFramebuffer(gl.FRAMEBUFFER,rtg);gl.viewport(0,0,W0,H0);let u=use('gb');bind(u,{uA:T.ga,uK:T.gk});full();
   // people sheet
   const items=new Map();let x=0,y=0,rowH=0;const put=(c,wd,ht,o)=>{if(!c||items.has(c))return;if(x+wd>4096){x=0;y+=rowH;rowH=0}items.set(c,Object.assign({x,y,w:wd,h:ht},o));x+=wd;rowH=Math.max(rowH,ht)};

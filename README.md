@@ -7,7 +7,7 @@ Benny wandered off with the car keys. Find him in a crowd that never stops movin
 Play: https://yourfavwhitemex.github.io/wheredBennyGo/
 
 - Six places, plus an endless hunt
-- Starts on the whole map. Tap or pinch to zoom in, then tap a person to grab them
+- Starts on the whole map, upright or sideways. Tap or pinch to zoom in, then tap a person to grab them
 - Three random side missions every play
 - Explosions, UFOs and a giant chicken. Benny notices none of it
 

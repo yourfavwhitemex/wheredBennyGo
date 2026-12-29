@@ -1,6 +1,6 @@
 // Six locations. Each one paints its ground, places props and sets the crowd and its twist.
 const seeded=s=>()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
-const W0=720,H0=1120;
+let W0=720,H0=1120;
 const G={ // ground brushes
   fill(g,c,x=0,y=0,w=W0,h=H0){g.fillStyle=c;g.fillRect(x,y,w,h)},
   speck(g,R,cs,n,x=0,y=0,w=W0,h=H0,s=2){for(let i=0;i<n;i++){g.fillStyle=cs[R()*cs.length|0];g.fillRect(x+R()*w|0,y+R()*h|0,1+R()*s|0,1)}},
@@ -58,7 +58,7 @@ const LEVELS=[
     for(let i=0;i<520;i++){const x=R()*W0|0,y=90+R()*(H0-90)|0;g.fillStyle=c[R()*5|0];const k=R()*4|0;
       if(k===0)for(let j=0;j<9;j++)g.fillRect(x+j*2,y+(Math.sin(j*1.3)*2.4|0),2,2);else if(k===1){for(let j=0;j<5;j++)g.fillRect(x-j,y+j,j*2+1,1)}else if(k===2){g.fillRect(x,y,7,2);g.fillRect(x+5,y+2,2,5);g.fillRect(x+5,y+5,6,2)}else{g.fillRect(x+1,y,3,1);g.fillRect(x,y+1,1,3);g.fillRect(x+4,y+1,1,3);g.fillRect(x+1,y+4,3,1)}}
     G.fill(g,'#4a3c86',0,0,W0,92);for(let y=0;y<90;y+=12)G.fill(g,'#54459a',0,y,W0,2);G.fill(g,'#28d0d8',0,64,W0,3);G.fill(g,'#ff5fa2',0,70,W0,3);G.fill(g,'#1c1438',0,88,W0,6);
-    G.fill(g,'#15102a',258,496,204,164)},
+    G.fill(g,'#15102a',W0/2-102,isLand?288:496,204,164)},
   floor:[260,498,10,8,20],
   props(P,R){ const m=['arcade','slot','pinball','arcade','claw','arcade','vend','ticket'];let k=0;
     for(let x=34;x<W0-20;x+=36)P(m[k++%8],x,116,{poi:k%2});
@@ -118,3 +118,95 @@ const LEVELS=[
     for(const[x,y]of[[310,250],[410,250],[310,850],[410,850],[120,490],[120,600],[600,490],[600,600]])P('lantern',x,y)}}
 ];
 const LAMPS=[345,460,690,800].flatMap(y=>[110,290,430,610].map(x=>[x,y])).concat([[290,950],[430,950],[290,1050],[430,1050]]);
+// ---------- sideways versions. Same six places, 700 tall, as wide as the screen needs. ----------
+const across=(a,b,step,f)=>{const n=Math.max(1,Math.round((b-a)/step));for(let i=0;i<=n;i++)f(a+(b-a)*i/n,i,n)};
+const LAND={
+swap:{
+  ground(g,R){G.fill(g,'#8d8a8c');G.speck(g,R,['#9a979a','#807d80','#a5a1a2','#77747a'],16000);
+    for(let i=0;i<26;i++)G.blob(g,R,'#847f84',R()*W0,R()*H0,14+R()*30,6+R()*10);for(let i=0;i<26;i++)G.crack(g,R,'#6d6a72',R()*W0,R()*H0,12+R()*26);
+    g.fillStyle='#e9dfa8';for(const y of[60,606])for(let x=26;x<W0;x+=46)g.fillRect(x,y,2,62);
+    for(const y of[288,438])for(let x=30;x<W0;x+=46)for(let k=0;k<30;k++)if(R()<.72)g.fillRect(x,y+k,2,1);
+    G.fill(g,'#c9b48a',0,0,W0,40);G.speck(g,R,['#b59d70','#dcc9a0','#a58c60'],1500,0,0,W0,40);G.fill(g,'#d9d4c8',0,40,W0,5);G.fill(g,'#a7a29a',0,45,W0,2);
+    for(let i=0;i<60;i++){g.fillStyle=['#f2f0e6','#e8442e','#ffc21f'][i%3];g.fillRect(R()*W0|0,130+R()*460|0,3,2)}},
+  props(P,R){const cars=['sedan0','suv0','truck0','hatch0','van0','sedan1'],n=(W0-60)/46|0;
+    for(let i=0;i<=n;i++){if(i%7!==3)P(cars[R()*6|0],50+i*46,118);if(i%6!==2&&Math.abs(i-n/2)>1.6)P(cars[R()*6|0],50+i*46,668)}
+    for(let x=70;x<W0;x+=150)P(x%300<150?'treeL':'palm6',x,40);
+    const kinds=['stallR','stallG','rack','stallR','ctable','fruit','stallG','boxes','dflow','stallR','bread','rack','stallG','ctable'];let k=0;
+    [[256,0],[404,1],[552,0]].forEach(([y,o])=>across(o?120:72,W0-(o?70:84),112,(x,i,m)=>{const big=i===(o?m-1:m>>1)?(o?'drinks':'hotdog'):o&&i===1?'info':null;P(big||kinds[k++%kinds.length],x,y,{poi:1});if(!big&&R()<.5)P(pick(['box','cone','trash']),x+38,y-4)}))},
+  get bunting(){const c=W0/2;return[[30,186,c-10,186],[c+10,186,W0-30,186],[30,478,c-10,478],[c+10,478,W0-30,478]]},
+  tubes:()=>[[W0*.29|0,330,0],[W0*.73|0,478,1],[W0*.52|0,610,2]],
+  kind:f=>{f('asphalt',0,0,W0,H0);f('dirt',0,0,W0,40)}},
+beach:{lane:[572,606],
+  ground(g,R){G.fill(g,'#1f86c9',0,0,W0,210);G.fill(g,'#2f9fd8',0,90,W0,60);G.fill(g,'#49bbe2',0,150,W0,46);
+    G.fill(g,'#f0d394',0,196,W0,210);G.fill(g,'#d2ac6c',0,190,W0,18);G.speck(g,R,['#e2c07c','#f8e2ae','#d9b36c'],14000,0,210,W0,194);
+    for(let i=0;i<60;i++)G.blob(g,R,'#e6c681',R()*W0,230+R()*160,8+R()*22,3+R()*5);
+    const tw=['#e8442e','#1f7fd6','#2f9e57','#f58bb0','#ffc21f'];for(let i=0;i<W0/28;i++){const x=24+R()*(W0-65)|0,y=234+R()*120|0,c=tw[R()*5|0];G.fill(g,'#caa262',x+1,y+2,17,26);G.fill(g,c,x,y,17,26);G.fill(g,'#f2f0e6',x,y+4,17,2);G.fill(g,'#f2f0e6',x,y+20,17,2)}
+    G.planks(g,R,0,406,W0,152,['#b98a58','#c4955f','#ad7e4e','#bd9060'],'#8a5f3a');G.fill(g,'#6e4a2e',0,402,W0,4);G.fill(g,'#6e4a2e',0,555,W0,5);
+    G.fill(g,'#6f6f7a',0,560,W0,54);G.speck(g,R,['#7a7a86','#64646e'],2500,0,560,W0,54);g.fillStyle='#ffd21f';for(let x=0;x<W0;x+=34)g.fillRect(x,586,18,2);
+    G.grass(g,R,0,614,W0,H0-614)},
+  props(P,R){P('sail',W0*.2,120,{solid:0});P('boat',W0*.55,96,{solid:0});P('sail',W0*.86,150,{solid:0});
+    across(54,W0-90,56,(x,i)=>{const y=276+R()*92;P(['bum1','bum2','bum3'][i%3],x+R()*14,y,{poi:R()<.5});P(['chair1','chair3','chair5'][R()*3|0],x+30,y+6)});
+    P('lg2',W0*.36,262);P('cabin',W0*.8,330);P('surf1',W0-34,392);P('surf4',30,392);
+    const s=['shop2','shop1','drinks','shop2','hotdog','shop1'],w=[126,98,76,126,76,98];let x=26,i=0;while(x+w[i%6]<W0-16){P(s[i%6],x+w[i%6]/2,440,{poi:1});x+=w[i%6]+14;i++}
+    across(60,W0-60,170,(x,i)=>{P('bench',x,550,{poi:1});P('trash',x+30,548);if(i%2===0)P(['palm3','palm9','palm1'][i/2%3|0],x+84,564)});
+    across(50,W0-50,120,(x,i)=>P(['picnic1','palm9','flowers','picnic2','treeL','bench'][i%6],x,684,{poi:i%6!==1&&i%6!==4&&i%6!==2}))},
+  tubes:()=>[[W0*.47|0,462,2],[W0*.93|0,500,1]],
+  kind:f=>{f('sand',0,0,W0,402);f('planks',0,402,W0,158);f('asphalt',0,560,W0,54);f('grass',0,614,W0,H0-614)}},
+arcade:{
+  light:{amb:[188,176,232],pools:()=>{const a=[];for(let x=90;x<W0;x+=130)for(let y=200;y<H0;y+=142)a.push([x,y,96,x/130%3|0]);return a}},
+  get floor(){return[W0/2-100,290,10,8,20]},
+  props(P,R){const m=['arcade','slot','pinball','arcade','claw','arcade','vend','ticket'],c=W0/2;let k=0;for(let x=34;x<W0-20;x+=36)P(m[k++%8],x,116,{poi:k%2});
+    const n=Math.floor((W0-60)/216),s=(W0-n*145)/(n+1);for(const y of[242,556])for(let b=0;b<n;b++)for(let i=0;i<6;i++)P(m[(k+++b)%8],s+12+b*(145+s)+i*24.4,y,{poi:i%2});
+    for(let d=196;c-d>40;d+=112)for(const q of[-1,1]){P('airhockey',c+q*d,344,{poi:1});P('hoops',c+q*(d+6),446,{poi:1})}
+    P('dance',c-138,352,{poi:1});P('dance',c+138,352,{poi:1});P('wheel',c,678,{poi:1});for(let d=70;c-d>30;d+=62)for(const q of[-1,1])P(q<0||d%124<62?'prizes':'gacha',c+q*d,678,{poi:1})},
+  tubes:()=>[],kind:f=>{f('carpet',0,0,W0,H0);f('polished',W0/2-102,288,204,164);f('concrete',0,0,W0,92)}},
+fair:{
+  lampAt(){const c=W0/2,a=[110,c-70,c+70,W0-110];if(c-180>260){a.splice(1,0,(110+c-70)/2);a.splice(4,0,W0-(110+c-70)/2)}const o=[];for(const y of[296,384,520,606])for(const x of a)o.push([x|0,y]);return{o,a}},
+  get light(){return{amb:[62,58,134],pools:()=>LAND.fair.lampAt().o.map(([x,y])=>[x,y,104,0]).concat([[W0*.24,270,150,0],[W0*.76,270,150,0],[W0/2,450,120,0],[W0/2,650,100,0]])}},
+  get strings(){const{a}=LAND.fair.lampAt(),o=[];for(const y of[394,530])for(let i=0;i<a.length-1;i++)o.push([a[i]|0,y,a[i+1]|0,y]);return o},
+  ground(g,R){G.grass(g,R,0,0,W0,H0,'#5c9440','#4c8236','#74aa4c');const d='#c9a26a';
+    for(const[x,y,w,h]of LAND.fair.paths()){G.fill(g,'#a98450',x-2,y-2,w+4,h+4);G.fill(g,d,x,y,w,h);G.speck(g,R,['#b88f58','#d9b57e','#a98450'],w*h/60|0,x,y,w,h);for(let i=0;i<(w+h)/6;i++){G.blob(g,R,d,x+R()*w,R()<.5?y:y+h,6,3);G.blob(g,R,d,R()<.5?x:x+w,y+R()*h,3,6)}}
+    for(let i=0;i<70;i++){g.fillStyle=['#f2f0e6','#e8442e','#ffc21f'][i%3];g.fillRect(50+R()*(W0-100)|0,300+R()*290|0,3,2)}},
+  paths:()=>[[40,300,W0-80,78],[40,528,W0-80,72],[W0/2-60,110,120,H0-120],[40,300,70,300],[W0-110,300,70,300]],
+  props(P,R){const c=W0/2;P('tent',W0*.24,282,{poi:1});P('ferris',W0*.76,280,{poi:1});P('gate',c,694,{solid:0});
+    if(W0>1050){P('stallG',W0*.24-150>40?W0*.24-150:60,240,{poi:1});P('hoops',W0*.76+130<W0-30?W0*.76+130:W0-40,240,{poi:1});P('picnic1',c-120,230,{poi:1});P('picnic2',c+120,230,{poi:1})}
+    const k=['hotdog','stallR','wheel','drinks','stallG','hoops','bread','info','prizes','stallR','drinks','hotdog'];let i=0;
+    across(150,c-104,78,x=>P(k[i++%12],x,500,{poi:1}));across(c+104,W0-150,78,x=>P(k[i++%12],x,500,{poi:1}));
+    for(const[x,y]of LAND.fair.lampAt().o)P('lantern',x,y);
+    for(let x=40;x<W0;x+=92)if(Math.abs(x-c)>80&&Math.abs(x-W0*.24)>90&&Math.abs(x-W0*.76)>80)P(x%184<92?'treeL':'tree',x,66+(x*7%40));
+    for(let x=50;x<c-120;x+=96){P(['treeL','picnic1','tree','bench','picnic2'][(x/96|0)%5],x,684,{poi:(x/96|0)%5%2});P(['tree','picnic2','treeL','picnic1','bench'][(x/96|0)%5],W0-x,684,{poi:(x/96|0)%5%2})}},
+  tubes:()=>[[W0/2-90|0,436,0],[W0/2+92|0,436,1]],
+  kind:f=>{f('grass',0,0,W0,H0);for(const r of LAND.fair.paths())f('dirt',...r)}},
+rain:{
+  light:{amb:[128,134,186],pools:()=>{const a=[];for(let x=60;x<W0;x+=170){a.push([x,300,92,0]);a.push([x+80,592,92,0])}for(let x=150;x<W0;x+=230)a.push([x,440,90,0]);return a}},
+  ground(g,R){G.fill(g,'#5b5a68');G.speck(g,R,['#666574','#504f5c','#6f6e7e'],14000);
+    G.fill(g,'#a7a3a6',0,190,W0,120);G.fill(g,'#a7a3a6',0,592,W0,H0-592);g.fillStyle='#8f8b90';for(let x=0;x<W0;x+=40){g.fillRect(x,190,1,120);g.fillRect(x,592,1,110)}for(const y of[230,270,632,672])g.fillRect(0,y,W0,1);
+    G.fill(g,'#d2cdca',0,306,W0,4);G.fill(g,'#7d7a80',0,310,W0,3);G.fill(g,'#d2cdca',0,589,W0,4);G.fill(g,'#7d7a80',0,586,W0,3);
+    g.fillStyle='#d9b83a';for(let x=0;x<W0;x+=60)g.fillRect(x,486,34,3);for(const x of[70,W0-104])for(let y=328;y<576;y+=18){g.fillStyle='#c9c6c8';g.fillRect(x,y,34,8)}
+    for(let i=0;i<40;i++){const x=R()*W0,y=330+R()*240,r=10+R()*26;G.blob(g,R,'#46506e',x,y,r,r*.36);G.blob(g,R,'#5f7096',x-2,y-1,r*.7,r*.2);g.fillStyle='#a9bfe0';g.fillRect(x-r*.3|0,y-2|0,r*.4|0,1)}},
+  props(P,R){const n=Math.floor(W0/118),s=W0/n;for(let i=0;i<n;i++)P('bld'+'ABCDFHGE'[i%8],s*(i+.5),204);
+    for(let x=60;x<W0-20;x+=170){P('streetl',x,304);if(x+80<W0-20)P('streetl',x+80,596)}
+    const k=['hotdog','stallG','bread','shop1','stallR','fruit','drinks','stallG','dflow','stallR','hotdog','shop1','drinks'];let i=0;across(110,W0-110,96,(x,j,m)=>{if(j%5===3)return;P(k[i++%13],x,452,{poi:1})});
+    const v=['taxi','delivery','sedan','police','van','hatch'];across(150,W0-150,210,(x,j)=>P(v[j%6],x,574));
+    P('dumpster',44,310);P('hydrant',W0*.42,304);P('hydrant',W0*.88,304);
+    for(let x=60,j=0;x<W0;x+=104,j++)P(['treeL','picnic2','bench','tree','picnic2','treeL','bench','trash'][j%8],x,j%2?688:672,{poi:1})},
+  tubes:()=>[[W0*.46|0,390,0],[W0*.9|0,520,1]],
+  kind:f=>{f('wet',0,0,W0,H0);f('concrete',0,190,W0,120);f('concrete',0,589,W0,H0-589)}},
+finale:{
+  paths:()=>{const c=W0/2;return[[c-41,0,82,H0],[0,318,W0,74],[53,86,W0-106,54],[53,572,W0-106,54],[53,86,54,540],[W0-107,86,54,540]]},
+  ground(g,R){G.grass(g,R,0,0,W0,H0);const p='#e0d4b8',c=W0/2,q='#b8a888',ring=(r,ry,k)=>{g.fillStyle=k;for(let y=-ry;y<=ry;y++){const w=r*Math.sqrt(1-(y/ry)**2)|0;g.fillRect(c-w,355+y,w*2,1)}};
+    for(const[x,y,w,h]of LAND.finale.paths())G.fill(g,q,x-3,y-3,w+6,h+6);ring(236,142,q);for(const r of LAND.finale.paths())G.fill(g,p,...r);ring(233,139,p);
+    g.fillStyle='#d0c2a2';for(let i=0;i<2600;i++){const x=R()*W0|0,y=R()*H0|0;if(Math.abs(x-c)<40||(y>318&&y<391)||(((x-c)/233)**2+((y-355)/139)**2<1))g.fillRect(x,y,2,1)}
+    for(let r=60;r<230;r+=26){g.fillStyle='#cdbf9e';for(let a=0;a<360;a+=1.2)g.fillRect(c+Math.cos(a/57.3)*r|0,355+Math.sin(a/57.3)*r*.6|0,1,1)}},
+  props(P,R){const c=W0/2,ring=(x,y,m)=>((x-c)/(233+m))**2+((y-355)/(139+m*.7))**2<1;P('fountain',c,396,{jet:1});for(const[x,y]of[[c-160,300],[c+160,300],[c-150,440],[c+150,440]])P('bench',x,y,{poi:1});
+    const k=['hotdog','picnic1','drinks','stallR','picnic2','stallG','picnic1','info','stallR','picnic2','drinks','hotdog'];let i=0;
+    for(const y of[262,506])for(const[a,b]of[[148,c-88],[c+88,W0-148]])across(a,b,88,x=>{i++;if(!ring(x,y-10,34))P(k[i%12],x,y,{poi:1})});
+    for(let j=0;j<54;j++){const x=R()*W0,y=64+R()*630;if(Math.abs(x-c)<74||Math.abs(y-365)<78||ring(x,y,36)||(x>30&&x<W0-30&&(Math.abs(y-120)<56||Math.abs(y-608)<54))||((x<130||x>W0-130)&&y>80&&y<640&&(x>28&&x<W0-28)))continue;P(['treeL','tree','flowers','treeL','flowers'][j%5],x,y,{gap:1})}
+    for(const[x,y]of[[c-52,158],[c+52,158],[c-52,558],[c+52,558],[120,304],[120,410],[W0-120,304],[W0-120,410]])P('lantern',x,y)},
+  tubes:()=>[[W0/2-74|0,214,0],[W0/2+76|0,540,1]],
+  kind:(f,g)=>{f('grass',0,0,W0,H0);for(const r of LAND.finale.paths())f('concrete',...r);g.beginPath();g.ellipse(W0/2,355,233,139,0,0,7);g.fill()}}
+};
+// pick the map's shape: tall for portrait, wide (and exactly as wide as needed) for sideways
+let isLand=false;
+function setShape(land,aspect){isLand=!!land;if(land){H0=704;W0=Math.round(Math.max(928,Math.min(1536,H0*aspect))/16)*16}else{W0=720;H0=1120}}
+function levelFor(i){const L=LEVELS[i];if(!isLand)return L;const d=LAND[L.id],o=Object.assign({},L);for(const k in d)o[k]=d[k];return o}
