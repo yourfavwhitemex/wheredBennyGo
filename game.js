@@ -361,7 +361,7 @@ let glide=null;function glideTo(z,x,y){glide={t:0,z0:cam.z,x0:cam.x,y0:cam.y,z,x
 function glideStep(dt){if(!glide)return;const g=glide;g.t+=dt;const u=calm?1:clamp(g.t/.34,0,1),e=1-(1-u)**3;cam.z=g.z0*Math.pow(g.z/g.z0,e);const k=g.z===g.z0?e:(1/g.z0-1/cam.z)/(1/g.z0-1/g.z);cam.x=g.x0+(g.x-g.x0)*k;cam.y=g.y0+(g.y-g.y0)*k;clampCam();if(u>=1){glide=null;zoomIcon()}}
 
 const toggleZoom=()=>{if(mode!=='play')return;Snd.play('click',{v:.5});isWide()?glideTo(zClose(),cam.x,cam.y):glideTo(zFit(),W0/2,H0/2)};
-let zi=null,taught=false;function zoomIcon(){const w=isWide();if(zi===w)return;if(zi===true&&!w&&!taught&&mode==='play'){taught=true;toast('Now tap a person to grab them',2)}zi=w;const g=$('zoomic').getContext('2d');g.clearRect(0,0,12,12);const R=(x,y,a,b,c)=>{g.fillStyle=c;g.fillRect(x,y,a,b)};R(3,0,4,1,'#fff');R(3,9,4,1,'#fff');R(0,3,1,4,'#fff');R(9,3,1,4,'#fff');R(1,1,2,2,'#fff');R(7,1,2,2,'#fff');R(1,7,2,2,'#fff');R(7,7,2,2,'#fff');R(9,9,3,3,'#fff');R(3,4,4,2,'#ffd21f');if(w)R(4,3,2,4,'#ffd21f');$('bzoom').setAttribute('aria-label',w?'Zoom in':'See the whole map')}
+let zi=null,taught=false;function zoomIcon(){const w=isWide();if(zi===w)return;if(zi===true&&!w&&!taught&&mode==='play'){taught=true;toast('Tap to grab. Double tap to zoom out.',2.8)}zi=w;const g=$('zoomic').getContext('2d');g.clearRect(0,0,12,12);const R=(x,y,a,b,c)=>{g.fillStyle=c;g.fillRect(x,y,a,b)};R(3,0,4,1,'#fff');R(3,9,4,1,'#fff');R(0,3,1,4,'#fff');R(9,3,1,4,'#fff');R(1,1,2,2,'#fff');R(7,1,2,2,'#fff');R(1,7,2,2,'#fff');R(7,7,2,2,'#fff');R(9,9,3,3,'#fff');R(3,4,4,2,'#ffd21f');if(w)R(4,3,2,4,'#ffd21f');$('bzoom').setAttribute('aria-label',w?'Zoom in':'See the whole map')}
 let turnT=0;
 function turned(){const w=W;if(!w||!['title','intro','play','pause'].includes(mode))return;const land=wantLand(),as=wantAspect(),want=land?Math.max(928,Math.min(1536,704*as)):720;if(w.land===land&&Math.abs(want-w.W0)<w.W0*.14)return;
   const n=build(w.i,Object.assign({},w.opt,{keys:w.keys}));n.t=0;n.total=w.total;n.evT=Math.max(2,w.evT);n.last=w.last;
@@ -371,13 +371,21 @@ function resize(){clearTimeout(turnT);turnT=setTimeout(turned,220);dpr=Math.min(
 const toW=(x,y)=>[cam.x+(x-cw/2)/cam.z,cam.y+(y-ch/2)/cam.z];
 function zoomAt(z,x,y){const[a,c]=toW(x,y);cam.z=clamp(z,zMin(),zMax());cam.x=a-(x-cw/2)/cam.z;cam.y=c-(y-ch/2)/cam.z;clampCam()}
 const pt=new Map();let pinch=0,tap=null;
-cv.addEventListener('pointerdown',e=>{if(mode!=='play')return;glide=null;try{cv.setPointerCapture(e.pointerId)}catch(_){}pt.set(e.pointerId,{x:e.clientX,y:e.clientY});cam.vx=cam.vy=0;
-  if(pt.size===1)tap={x:e.clientX,y:e.clientY,t:performance.now()};else{tap=null;const[a,c]=[...pt.values()];pinch=hyp(a.x-c.x,a.y-c.y)}});
+// one tap grabs, two taps zoom back out: a grab waits DBL ms so the first half of a double tap never counts as a wrong guess
+const DBL=260;let pend=null,zap=null;const near2=(o,e)=>hyp(e.clientX-o.x,e.clientY-o.y)<48;
+function flushTap(){const p=pend;pend=null;if(!p)return;clearTimeout(p.id);if(p.w===W&&mode==='play')grab(p.hit)}
+const zoomTap=(e,z,x,y,rate)=>{zap={x:e.clientX,y:e.clientY,t:performance.now()};Snd.play('open',{v:.4,rate});glideTo(z,x,y)};
+cv.addEventListener('pointerdown',e=>{if(mode!=='play')return;const now=performance.now(),skip=!pt.size&&zap&&now-zap.t<DBL+40&&near2(zap,e);if(!skip)glide=null;let dbl=false;if(pend&&!pt.size){if(near2(pend,e)){clearTimeout(pend.id);dbl=true}else flushTap();if(mode!=='play')return}try{cv.setPointerCapture(e.pointerId)}catch(_){}pt.set(e.pointerId,{x:e.clientX,y:e.clientY});cam.vx=cam.vy=0;
+  if(pt.size===1)tap={x:e.clientX,y:e.clientY,t:now,dbl,skip};else{tap=null;glide=null;const[a,c]=[...pt.values()];pinch=hyp(a.x-c.x,a.y-c.y)}});
 cv.addEventListener('pointermove',e=>{const p=pt.get(e.pointerId);if(!p||mode!=='play')return;const dx=e.clientX-p.x,dy=e.clientY-p.y;
-  if(pt.size===1){if(tap&&hyp(e.clientX-tap.x,e.clientY-tap.y)>9)tap=null;if(!tap){cam.x-=dx/cam.z;cam.y-=dy/cam.z;const n=performance.now(),k=Math.max(8,n-(p.t||n-16))/1000;cam.vx=cam.vx*.6-dx/cam.z/k*.4;cam.vy=cam.vy*.6-dy/cam.z/k*.4;p.t=n;clampCam()}else return}
+  if(pt.size===1){if(tap&&hyp(e.clientX-tap.x,e.clientY-tap.y)>9){tap=null;glide=null}if(!tap){cam.x-=dx/cam.z;cam.y-=dy/cam.z;const n=performance.now(),k=Math.max(8,n-(p.t||n-16))/1000;cam.vx=cam.vx*.6-dx/cam.z/k*.4;cam.vy=cam.vy*.6-dy/cam.z/k*.4;p.t=n;clampCam()}else return}
   p.x=e.clientX;p.y=e.clientY;
   if(pt.size===2){const[a,c]=[...pt.values()],d=hyp(a.x-c.x,a.y-c.y);if(pinch>0)zoomAt(cam.z*d/pinch,(a.x+c.x)/2,(a.y+c.y)/2);pinch=d}});
-const up=e=>{const p=pt.get(e.pointerId);if(!p)return;pt.delete(e.pointerId);if(pt.size===0){if(performance.now()-(p.t||0)>70)cam.vx=cam.vy=0;const z=snapZ(cam.z);if(Math.abs(z-cam.z)>.001)cam.z=clamp(z,zMin(),zMax());if(tap&&e.type==='pointerup'&&performance.now()-tap.t<600){if(isWide()){const[x,y]=toW(e.clientX,e.clientY);Snd.play('open',{v:.4});glideTo(zClose(),clamp(x,0,W0),clamp(y,0,H0))}else grab(e.clientX,e.clientY)}tap=null;zoomIcon()}else tap=null};
+const up=e=>{const p=pt.get(e.pointerId);if(!p)return;pt.delete(e.pointerId);if(pt.size===0){if(performance.now()-(p.t||0)>70)cam.vx=cam.vy=0;const z=snapZ(cam.z);if(Math.abs(z-cam.z)>.001)cam.z=clamp(z,zMin(),zMax());const ok=tap&&e.type==='pointerup'&&performance.now()-tap.t<600;
+    if(ok&&tap.dbl){pend=null;zoomTap(e,zFit(),W0/2,H0/2,.8)}
+    else if(pend)flushTap();
+    else if(ok&&!tap.skip){const[x,y]=toW(e.clientX,e.clientY);if(isWide())zoomTap(e,zClose(),clamp(x,0,W0),clamp(y,0,H0),1);else{const hit=pickAt(x,y);if(hit&&!(hit.hold>.4))hit.hold=.4;pend={x:e.clientX,y:e.clientY,hit,w:W,id:setTimeout(flushTap,DBL)}}}
+    tap=null;zoomIcon()}else tap=null};
 cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
 addEventListener('wheel',e=>{if(mode!=='play')return;glide=null;zoomAt(cam.z*Math.exp(-clamp(e.deltaY,-60,60)*.0045),e.clientX,e.clientY);cam.wt=.18;zoomIcon()},{passive:true});
 const keys={};addEventListener('keydown',e=>{keys[e.key.toLowerCase()]=1;if(e.key==='Escape'||e.key==='p'){if(mode==='play')pause();else if(mode==='pause')resume()}if(e.key==='m'||e.key==='z')toggleZoom();if(e.key===' '&&mode==='play'){e.preventDefault();whistle()}});addEventListener('keyup',e=>keys[e.key.toLowerCase()]=0);addEventListener('blur',()=>{for(const k in keys)keys[k]=0;if(mode==='play'&&document.hidden)pause()});
@@ -394,9 +402,10 @@ function placeBubs(dt){for(const o of bubs){o.t-=dt;if(o.p.x===undefined)continu
   for(let i=bubs.length;i--;)if(bubs[i].t<=0)bubs.splice(i,1)}
 let toastT=0;function toast(s,d=1.8){const t=$('toast');t.textContent=s;t.classList.add('on');toastT=d}
 const w_fx=(k,p)=>W.fx.push({k,x:p.x,y:p.y,t:0});
-function grab(sx,sy){const[x,y]=toW(sx,sy),m=5/cam.z;let hit=null,bd=1e9;
+function pickAt(x,y){const m=5/cam.z;let hit=null,bd=1e9;
   for(const p of W.ppl){const hw=(p.a?11:10)+m,h=p.a?14:p.h;if(p.up)continue;if(Math.abs(p.x-x)<hw&&y>p.y-h-m-(p.skate?2:0)&&y<p.y+3+m){if(p.tgt&&!p.got){const d=Math.abs(p.x-x)*.35-1000;if(d<bd){bd=d;hit=p}}else{const d=Math.abs(p.x-x)-p.y*.15;if(d<bd){bd=d;hit=p}}}}
-  if(!hit)return;
+  return hit}
+function grab(hit){if(!hit)return;
   if(hit.ms&&!hit.got){const m=hit.ms;hit.got=1;hit.hold=1.4;m.n++;say(hit,m.say[(m.n-1)%m.say.length],'',1.3);w_fx('poof',hit);if(hit.pop){hit.balloon=null;Snd.boom(.35)}if(m.n>=m.need){m.got=1;S.got.push(m.key);S.left+=8;Snd.play('extra',{v:.8});toast('Mission done! +8 seconds')}else{S.left+=2;Snd.play('step',{v:.8,rate:.92+m.n*.1});toast(m.n+' of '+m.need+', +2 seconds')}tray();return}
   if(hit.stray){say(hit,hit.a?'Arf!':pick(['Can’t stop!','Join the line!','Cha cha cha!']),'',.8);return}
   if(hit.benny)return caught();
@@ -488,7 +497,7 @@ function frame(now){requestAnimationFrame(frame);if(useGL&&mode==='play')GLR.wat
     const by=W.benny;by.jt-=dt;if(by.jt<=0){jingle();by.jt=rnd(3.4,5)}if(barsT>0&&(barsT-=dt)<=0)for(const e of $('keys').querySelectorAll('i'))e.classList.remove('on');
     S.left-=dt;const s=Math.max(0,Math.ceil(S.left)),c=$('clock'),t=(s/60|0)+':'+String(s%60).padStart(2,'0');if(c.textContent!==t){c.textContent=t;c.classList.toggle('low',s<=15);if(s<=10&&s>0)Snd.play('click',{v:.6})}
     if(iris&&iris.open){iris.x=cam.x;iris.y=cam.y;iris.r+=dt*Math.max(cw,ch)/cam.z*1.5;if(iris.r>hyp(cw,ch)/cam.z/2)iris=null}
-    if(S.left<=0)timeUp()}
+    if(S.left<=0&&pend)flushTap();if(mode==='play'&&S.left<=0)timeUp()}
   else if(mode==='found'){tick(W,dt,true);foundStep(dt)}else if(mode==='over'){tick(W,dt,true);overStep(dt)}
   if(shT>0&&(shT-=dt)<=0)$('shout').classList.remove('on');
   if(toastT>0&&(toastT-=dt)<=0)$('toast').classList.remove('on');

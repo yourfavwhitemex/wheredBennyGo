@@ -7,7 +7,7 @@ Benny wandered off with the car keys. Find him in a crowd that never stops movin
 Play: https://benny.victorianuestra.com/
 
 - Seven places, plus an endless hunt
-- Starts on the whole map, upright or sideways. Tap or pinch to zoom in, then tap a person to grab them
+- Starts on the whole map, upright or sideways. Tap or pinch to zoom in, then tap a person to grab them. Double tap to zoom back out
 - Three random side missions every play
 - Explosions, UFOs, ghosts and a giant chicken. Benny notices none of it
 - Low, Medium and High graphics, with a step down by itself on slower phones
