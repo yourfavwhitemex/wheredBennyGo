@@ -18,6 +18,7 @@ Plain HTML and JavaScript, no build step. To run it on a computer, serve the fol
 
 | File | What it does |
 |---|---|
+| `edges.js` | The scenery past the edge of each map |
 | `game.js` | Crowd, camera, taps, mayhem, side missions, menus |
 | `levels.js` | The seven places, upright and sideways |
 | `art.js` | Draws every person, costume and animal |

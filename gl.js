@@ -15,7 +15,7 @@ const KINDMAP={ // which surface is where, for the noise that shapes it
   swap:f=>{f('asphalt',0,0,W0,H0);f('dirt',0,0,W0,40)},
   beach:f=>{f('sand',0,0,W0,592);f('planks',0,592,W0,224);f('asphalt',0,816,W0,73);f('grass',0,889,W0,231);f('concrete',0,960,W0,44)},
   arcade:f=>{f('carpet',0,0,W0,H0);f('polished',258,496,204,164);f('concrete',0,0,W0,92)},
-  fair:f=>{f('grass',0,0,W0,H0);for(const r of[[40,350,640,92],[40,690,640,92],[300,120,120,980],[40,350,70,430],[610,350,70,430],[100,960,520,70]])f('dirt',...r)},
+  fair:f=>{f('grass',0,0,W0,H0);for(const r of[[40,350,640,92],[40,690,640,92],[300,120,120,1000],[40,350,70,430],[610,350,70,430],[100,960,520,70]])f('dirt',...r)},
   rain:f=>{f('wet',0,0,W0,H0);f('concrete',0,190,W0,120);f('concrete',0,877,W0,243)},
   finale:(f,g)=>{f('grass',0,0,W0,H0);for(const r of[[319,0,82,H0],[0,503,W0,78],[53,183,614,54],[53,863,614,54],[53,183,54,734],[613,183,54,734]])f('concrete',...r);g.beginPath();g.ellipse(360,540,203,135,0,0,7);g.fill()}
 };
@@ -88,9 +88,8 @@ void main(){vec2 p=floor(gl_FragCoord.xy);vec2 cs=vc.xy;vec2 c=floor((p-vr.xy)/c
  float cav=clamp((lm/max(24.-open,1.)-l)*.9,0.,.45);float ao=1.-cav-.2*clamp((p.y-float(lo.y))/cs.y-.62,0.,.4);
  float sk=(distance(a.rgb,vk.rgb)<.03||distance(a.rgb,vk.rgb*.82)<.03)?1.:0.;float ma=vk.a;
  float pack=sk>.5?1.:ma>1.?.62+.38*(ma-1.):ma*.6;o=vec4(n*.5+.5,ao,pack);}`;
-const GROUND=HEAD+`uniform sampler2D uA,uG;uniform vec4 uFloor;uniform float uDance,uPud,uSea,uRain;layout(location=0)out vec4 o0;layout(location=1)out vec4 o1;layout(location=2)out vec4 o2;
-void main(){ivec2 q=ivec2(gl_FragCoord.xy);vec2 p=vec2(q)+uO;ivec2 w=ivec2(p);
- ivec2 wm=ivec2(uW);if(any(lessThan(w,ivec2(0)))||any(greaterThanEqual(w,wm))){ivec2 m=abs(w);m=ivec2(m.x>=wm.x?2*wm.x-2-m.x:m.x,m.y>=wm.y?2*wm.y-2-m.y:m.y);vec2 ov=max(vec2(-w),vec2(w-wm+1));o0=vec4(texelFetch(uA,clamp(m,ivec2(0),wm-1),0).rgb*mix(.5,.26,clamp(max(ov.x,ov.y)/90.,0.,1.)),0);o1=vec4(.5,.87,1,1);o2=vec4(0,0,.5,.5);return;}
+const GROUND=HEAD+`uniform sampler2D uA,uG;uniform vec4 uFloor;uniform float uDance,uPud,uSea,uRain;uniform ivec4 uB;layout(location=0)out vec4 o0;layout(location=1)out vec4 o1;layout(location=2)out vec4 o2;
+void main(){ivec2 q=ivec2(gl_FragCoord.xy);vec2 p=vec2(q)+uO;ivec2 w=clamp(ivec2(floor(p))-uB.xy,ivec2(0),uB.zw-1);
  vec3 c=texelFetch(uA,w,0).rgb;vec4 g=texelFetch(uG,w,0);int k=int(g.a*255./20.+.5);vec2 d=(g.rg-.5)*2./.33;float ro=g.b,em=0.,rf=0.;
  if(fx(0)){float f=fbm(p*.018)*.6+fbm(p*.11)*.4;c*=.86+.28*f;}
  if(k==7)rf=.55;
@@ -167,7 +166,7 @@ void main(){ivec2 q=ivec2(gl_FragCoord.xy);vec2 px=vec2(q),W=px+uO;bool wx=fx(12
   if(uBank.z>0.){float e=abs(W.x-uBank.x+(n-.5)*300.+(n2-.5)*60.)/uBank.y;op=max(op,uBank.z*smoothstep(1.,.45,e)*(.72+.28*n2));}
   op=floor(op*9.+bay(q))/9.;c=mix(c,uMist.rgb*(.5+.35*n2)+vo*.7,clamp(op,0.,.86));}
  if(wx&&uRay>0.){float u=W.x*.86+W.y*.5,r=smoothstep(.46,.78,vn(vec2(u*.011-uT*.05,2.5))*.7+vn(vec2(u*.034-uT*.09,7.5))*.3);r=floor(r*5.+bay(q))/5.;c=c*(1.+r*vec3(.42,.32,.10)*uRay)+r*vec3(.030,.021,.006);} // sunbeams only add light, they never move a pixel
- if(uLas>0.&&W.x>0.&&W.x<uW.x&&W.y>88.&&W.y<uW.y)for(int i=0;i<6;i++){float fi=float(i);vec2 o0=vec2((fi+.5)/6.*uW.x,88.),d=W-o0;float an=sin(uT*(1.3+fi*.21)+fi*1.7)*.85;vec2 dr=vec2(sin(an),cos(an));float al=dot(d,dr),ds=abs(d.x*dr.y-d.y*dr.x);if(al>0.){vec3 lc=i%3==0?vec3(1.,.15,.5):i%3==1?vec3(.1,.9,1.):vec3(.4,1.,.2);c+=lc*uLas*(step(ds,.8)*.75+.16*smoothstep(7.,0.,ds));}}
+ if(uLas>0.&&W.y>88.)for(int i=0;i<6;i++){float fi=float(i);vec2 o0=vec2((fi+.5)/6.*uW.x,88.),d=W-o0;float an=sin(uT*(1.3+fi*.21)+fi*1.7)*.85;vec2 dr=vec2(sin(an),cos(an));float al=dot(d,dr),ds=abs(d.x*dr.y-d.y*dr.x);if(al>0.){vec3 lc=i%3==0?vec3(1.,.15,.5):i%3==1?vec3(.1,.9,1.):vec3(.4,1.,.2);c+=lc*uLas*(step(ds,.8)*.75+.16*smoothstep(7.,0.,ds));}}
  c=mix(c,1.-exp(-max(c-.62,0.)*1.6)*.38,step(.62,c));c=pow(clamp(c,0.,1.),vec3(1./2.2));
  if(fx(10)){c=texture(uLut,c*(15./16.)+.5/16.).rgb;vec2 e=px/uV-.5;c*=1.-dot(e,e)*.34;}
  c=floor(c*31.+bay(q))/31.; // keep a limited, dithered palette
@@ -220,9 +219,12 @@ function setLut(g){if(T.lut)gl.deleteTexture(T.lut);const N=16,d=new Uint8Array(
 const hex=c=>{const n=parseInt(c.slice(1),16);return[(n>>16)/255,(n>>8&255)/255,(n&255)/255]};
 function setWorld(w){world=w;look=Object.assign({},LOOKS_GL[w.L.id]);parts=[];setLut(look.grade);setSky(look.env);
   // ground
-  if(T.gw!==W0||T.gh!==H0){if(T.ga){gl.deleteTexture(T.ga);gl.deleteTexture(T.gk);gl.deleteTexture(T.gn);gl.deleteFramebuffer(rtg)}T.gw=W0;T.gh=H0;T.ga=tex(W0,H0,gl.RGBA8);T.gk=tex(W0,H0,gl.RGBA8);T.gn=tex(W0,H0,gl.RGBA8);rtg=fbo([T.gn])}
-  upload(T.ga,w.ground);const kc=mk(W0,H0),kg=kc.getContext('2d');(w.L.kind||KINDMAP[w.L.id])((k,x,y,W,H)=>{const v=KIND[k]*20;kg.fillStyle=`rgb(${v},${v},${v})`;kg.fillRect(x,y,W,H)},kg);upload(T.gk,kc);
-  gl.disable(gl.BLEND);gl.bindVertexArray(vaoFs);gl.bindFramebuffer(gl.FRAMEBUFFER,rtg);gl.viewport(0,0,W0,H0);let u=use('gb');bind(u,{uA:T.ga,uK:T.gk});full();
+  const B=w.box,bw=B.x1-B.x0,bh=B.y1-B.y0;if(T.gw!==bw||T.gh!==bh){if(T.ga){gl.deleteTexture(T.ga);gl.deleteTexture(T.gk);gl.deleteTexture(T.gn);gl.deleteFramebuffer(rtg)}T.gw=bw;T.gh=bh;T.ga=tex(bw,bh,gl.RGBA8);T.gk=tex(bw,bh,gl.RGBA8);T.gn=tex(bw,bh,gl.RGBA8);rtg=fbo([T.gn])}
+  upload(T.ga,w.ground);const kc=mk(W0,H0),kg=kc.getContext('2d');(w.L.kind||KINDMAP[w.L.id])((k,x,y,W,H)=>{const v=KIND[k]*20;kg.fillStyle=`rgb(${v},${v},${v})`;kg.fillRect(x,y,W,H)},kg);
+  // carry the material at each edge of the map out into the surroundings
+  const bc=mk(bw,bh),bg=bc.getContext('2d');bg.imageSmoothingEnabled=false;const xs=[[0,1,0,-B.x0],[0,W0,-B.x0,W0],[W0-1,1,W0-B.x0,B.x1-W0]],ys=[[0,1,0,-B.y0],[0,H0,-B.y0,H0],[H0-1,1,H0-B.y0,B.y1-H0]];for(const[sx,sw,dx,dw]of xs)for(const[sy,sh,dy,dh]of ys)if(dw>0&&dh>0)bg.drawImage(kc,sx,sy,sw,sh,dx,dy,dw,dh);
+  if(EDGE[w.L.id].kind){bg.save();bg.translate(-B.x0,-B.y0);bg.beginPath();bg.rect(B.x0,B.y0,bw,-B.y0);bg.rect(B.x0,H0,bw,B.y1-H0);bg.rect(B.x0,0,-B.x0,H0);bg.rect(W0,0,B.x1-W0,H0);bg.clip();EDGE[w.L.id].kind((k,x,y,W,H)=>{const v=KIND[k]*20;bg.fillStyle=`rgb(${v},${v},${v})`;bg.fillRect(x,y,W,H)},B);bg.restore()}upload(T.gk,bc);
+  gl.disable(gl.BLEND);gl.bindVertexArray(vaoFs);gl.bindFramebuffer(gl.FRAMEBUFFER,rtg);gl.viewport(0,0,bw,bh);let u=use('gb');gl.uniform2f(u.uW,bw,bh);bind(u,{uA:T.ga,uK:T.gk});full();
   // people sheet
   const items=new Map();let x=0,y=0,rowH=0;const put=(c,wd,ht,o)=>{if(!c||items.has(c))return;if(x+wd>4096){x=0;y+=rowH;rowH=0}items.set(c,Object.assign({x,y,w:wd,h:ht},o));x+=wd;rowH=Math.max(rowH,ht)};
   for(const p of w.ppl)if(p.sh)put(p.sh,CW*11,CH,{cw:CW,ch:CH,r:4,sk:hex(p.p.skin),m:p.p.pat==='astro'?.25:p.p.pat==='benny'?.42:.86});
@@ -236,7 +238,7 @@ function setWorld(w){world=w;look=Object.assign({},LOOKS_GL[w.L.id]);parts=[];se
   let n=0;const d=idata;for(const[c,i]of items){upload(T.qa,c,i.x,i.y,i.w,i.h);const k=n++*16;d[k]=i.x;d[k+1]=i.y;d[k+2]=i.w;d[k+3]=i.h;d[k+4]=i.cw||i.w;d[k+5]=i.ch||i.h;d[k+6]=i.r;d[k+7]=i.up||.06;const s=i.sk||[9,9,9];d[k+8]=s[0];d[k+9]=s[1];d[k+10]=s[2];d[k+11]=i.m}
   gl.bindFramebuffer(gl.FRAMEBUFFER,atlas.f);gl.viewport(0,0,4096,atlas.h);gl.bindVertexArray(vaoI);u=use('pb');gl.uniform2f(u.uAS,4096,atlas.h);bind(u,{uQA:T.qa});inst(d,n);w.items=items;
   // lamps, with a per-lamp colour
-  const t=[[1,1,1],[1.25,.62,.95],[.6,1,1.25],[1.25,.62,.22]];w.lamps=w.L.light?w.L.light.pools().map(([x,y,r,k])=>({x,y,r:r*1.15,z:look.lh,c:look.lamp.map((v,i)=>v*t[k][i])})):[];w.glOf=w}
+  const t=[[1,1,1],[1.25,.62,.95],[.6,1,1.25],[1.25,.62,.22]];w.lamps=w.L.light?w.L.light.pools().concat(w.edgeLamps).map(([x,y,r,k])=>({x,y,r:r*1.15,z:look.lh,c:look.lamp.map((v,i)=>v*t[k][i])})):[];w.glOf=w;w.glDirty=0}
 let rtg,board,parts=[];
 function ropeSprite([x0,y0,x1,y1],lit){const n=Math.abs(x1-x0)|0,c=mk(n+8,34),g=c.getContext('2d'),bulbs=[];for(let i=0;i<=n;i+=2){const y=Math.sin(i/n*Math.PI)*16|0;g.fillStyle='#221830';g.fillRect(i+4,y+1,2,1);if(i%14===0){const k=i/14|0;if(lit)bulbs.push([i+4,y+2,k]);else{g.fillRect(i+1,y+2,8,3);g.fillRect(i+2,y+5,6,2);g.fillRect(i+3,y+7,4,2);g.fillStyle=['#e8442e','#ffc21f','#1f7fd6','#f2f0e6'][k%4];g.fillRect(i+2,y+2,6,2);g.fillRect(i+3,y+4,4,2);g.fillRect(i+4,y+6,2,2)}}}
   return{c,x:Math.min(x0,x1)-4,y:y0-46,base:y0,bulbs}}
@@ -270,7 +272,7 @@ const seasonal=c=>c;
 /* ---------- one frame ---------- */
 let perf={t:0,n:0,bad:0},lastCam=null;
 function render(w,o){ // o: ox oy fx fy vw vh z dpr pw ph dt cam iris list pose shake
-  if(!ok||lost)return false;if(w.glOf!==w)setWorld(w);const{ox,oy,vw,vh}=o,u0=on.reduce((a,v,i)=>a|(v&&!(Math.min(Q0,cap)===0&&(i===5||i===6||i===8||i===9))?1<<i:0),0);
+  if(!ok||lost)return false;if(w.glOf!==w||w.glDirty)setWorld(w);const{ox,oy,vw,vh}=o,u0=on.reduce((a,v,i)=>a|(v&&!(Math.min(Q0,cap)===0&&(i===5||i===6||i===8||i===9))?1<<i:0),0);
   far=vw*vh>520000?1:0;tier=2-Math.min(Q0,cap);
   targets(vw,vh);V.ox=ox;V.oy=oy;V.w=vw;V.h=vh;V.t=w.t%3600;V.flags=u0;particles(w,o.dt,ox,oy,vw,vh);
   const L=look.L,d=idata;let n=0;const vis=[],I=w.items;
@@ -313,7 +315,7 @@ function render(w,o){ // o: ox oy fx fy vw vh z dpr pw ph dt cam iris list pose 
   for(const[p,lx,ly,s]of casters){if(m>=4000)break;const by=Math.round(p.y)-oy,x=Math.round(p.x)-ox;if(p.k)d.set([p.l-ox,p.t-oy,p.w,p.h,p.sx,p.sy,p.w,p.h,by,0,0,0,lx,ly,1,s],m*16);else if(p.a)continue;else{const i=I.get(p.sh);d.set([x-CX,by-FY,CW,CH,i.x,i.y,CW,CH,by,1,0,0,lx,ly,1,s],m*16)}m++}
   inst(d,m);gl.blendEquation(gl.FUNC_ADD);gl.disable(gl.BLEND);d.set(keep);
   // 2 surfaces
-  gl.bindFramebuffer(gl.FRAMEBUFFER,rt.g0.f);gl.viewport(0,0,vw,vh);gl.bindVertexArray(vaoFs);u=use('gr');const fl=w.L.floor;gl.uniform4f(u.uFloor,fl?fl[0]:0,fl?fl[1]:0,fl?fl[2]:0,fl?fl[3]:0);gl.uniform1f(u.uDance,Math.floor(w.t*(w.dance?4:1.2)));gl.uniform1f(u.uPud,look.pud);gl.uniform1f(u.uSea,w.L.sea?1:0);gl.uniform1f(u.uRain,w.L.rain?1:0);bind(u,{uA:T.ga,uG:T.gn});full();
+  gl.bindFramebuffer(gl.FRAMEBUFFER,rt.g0.f);gl.viewport(0,0,vw,vh);gl.bindVertexArray(vaoFs);u=use('gr');const fl=w.L.floor;gl.uniform4f(u.uFloor,fl?fl[0]:0,fl?fl[1]:0,fl?fl[2]:0,fl?fl[3]:0);gl.uniform1f(u.uDance,Math.floor(w.t*(w.dance?4:1.2)));gl.uniform1f(u.uPud,look.pud);gl.uniform1f(u.uSea,w.L.sea?1:0);gl.uniform1f(u.uRain,w.L.rain?1:0);gl.uniform4i(u.uB,w.box.x0,w.box.y0,T.gw,T.gh);bind(u,{uA:T.ga,uG:T.gn});full();
   gl.bindVertexArray(vaoI);u=use('g');gl.uniform1i(u.uMode,0);bind(u,{uPA:T.pa,uPN:T.pn,uPM:T.pm,uQA:T.qa,uQN:T.qn});inst(d,total);
   // 3 mirror image
   const refl=on[6]&&tier<2;if(refl){gl.bindFramebuffer(gl.FRAMEBUFFER,rt.re.f);gl.clear(gl.COLOR_BUFFER_BIT);u=use('re');gl.uniform1i(u.uMode,2);gl.uniform3fv(u.uAmb,look.amb);gl.uniform3fv(u.uSun,look.sun);bind(u,{uPA:T.pa,uQA:T.qa});inst(d,nMain)}

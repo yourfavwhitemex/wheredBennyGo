@@ -88,7 +88,7 @@ const LEVELS=[
   light:{amb:[62,58,134],pools:R=>{const a=[];for(const[x,y]of LAMPS)a.push([x,y,104,0]);for(const[x,y,r]of[[165,330,150],[545,330,150],[360,560,110],[120,650,100],[600,650,100],[360,850,120],[150,930,90],[570,930,90]])a.push([x,y,r,0]);return a}},
   ground(g,R){G.grass(g,R,0,0,W0,H0,'#5c9440','#4c8236','#74aa4c');
     const d='#c9a26a';const path=(x,y,w,h)=>{G.fill(g,'#a98450',x-2,y-2,w+4,h+4);G.fill(g,d,x,y,w,h);G.speck(g,R,['#b88f58','#d9b57e','#a98450'],w*h/60|0,x,y,w,h);for(let i=0;i<(w+h)/6;i++){G.blob(g,R,d,x+R()*w,R()<.5?y:y+h,6,3);G.blob(g,R,d,R()<.5?x:x+w,y+R()*h,3,6)}};
-    path(40,350,640,92);path(40,690,640,92);path(300,120,120,980);path(40,350,70,430);path(610,350,70,430);path(100,960,520,70);
+    path(40,350,640,92);path(40,690,640,92);path(300,120,120,1006);path(40,350,70,430);path(610,350,70,430);path(100,960,520,70);
     for(let i=0;i<70;i++){g.fillStyle=['#f2f0e6','#e8442e','#ffc21f'][i%3];g.fillRect(50+R()*620|0,355+R()*420|0,3,2)}},
   props(P,R){ P('tent',165,330,{poi:1});P('ferris',545,326,{poi:1});P('gate',360,1098,{solid:0});
     for(const[k,x,y]of[['hotdog',150,560],['drinks',217,560],['wheel',274,556],['stallR',452,560],['hoops',502,556],['hotdog',558,560],
