@@ -4,7 +4,7 @@
 
 Benny wandered off with the car keys. Find him in a crowd that never stops moving.
 
-Play: https://yourfavwhitemex.github.io/wheredBennyGo/
+Play: https://benny.victorianuestra.com/
 
 - Seven places, plus an endless hunt
 - Starts on the whole map, upright or sideways. Tap or pinch to zoom in, then tap a person to grab them
