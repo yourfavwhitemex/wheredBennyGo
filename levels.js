@@ -102,6 +102,32 @@ const LEVELS=[
     for(let x=60;x<W0;x+=112)P(['tree','bench','treeL','trash','bench','tree','hydrant','treeL'][(x/112|0)%8],x,980,{poi:1});
     for(const x of[150,360,570])P('picnic2',x,1076,{poi:1});for(const x of[50,255,465,675])P('treeL',x,1090);P('cone',284,410);P('cone',396,410)}},
 
+{ id:'grave',name:'Haunted graveyard',paper:'#7df0b8',time:140,crowd:270,looks:16,music:'t_grave',costumes:.36,bank:1,bolts:1,no:['ghost','bones','wizard'],
+  twist:'It’s a costume party, and the fog keeps rolling through. Benny came as Benny.',
+  quip:'People keep saying “great costume.” I got dressed at home.',
+  geo(){const c=W0/2;if(!isLand)return{c,m:262,paths:[[300,240,120,880],[40,352,640,70],[40,722,640,70],[40,352,64,440],[616,352,64,440]],plots:[[112,440,288,716],[432,440,608,716],[150,160,262,340],[458,160,570,340],[440,806,690,1010]],
+      lamps:[348,436,716,806].flatMap(y=>[110,290,430,610].map(x=>[x,y])).concat([[290,990],[430,990]]),crypts:[['gCrypt',84,330],['gCryptB',638,330]],party:[[84,884],[156,884],[232,884],[110,1010],[210,1010]],altar:[566,1066],fence:[100,1106],
+      pumps:[[330,300],[390,300],[60,440],[660,440],[330,450],[395,690],[120,820],[262,820],[330,1060],[392,1060]]};
+    const a=[110,c-70,c+70,W0-110];if(c-180>260){a.splice(1,0,(110+c-70)/2|0);a.splice(4,0,W0-((110+c-70)/2|0))}
+    return{c,m:244,paths:[[c-60,226,120,480],[40,300,W0-80,66],[40,536,W0-80,62],[40,300,64,298],[W0-104,300,64,298]],plots:[[118,384,c-74,530],[c+74,384,W0-118,530],[150,120,c-90,290],[c+90,120,W0-150,290]],
+      lamps:[296,382,530,612].flatMap(y=>a.map(x=>[x,y])),crypts:[['gCrypt',90,286],['gCryptB',W0-90,286]],party:[[130,684],[206,684],[284,684],[362,684]],altar:[W0-210,680],fence:[100,700],
+      pumps:[[c-32,282],[c+32,282],[60,400],[W0-60,400],[c-30,390],[c+34,520],[80,620],[W0-80,620]]}},
+  get light(){const L=LEVELS.find(l=>l.id==='grave');return{amb:[70,82,128],pools:()=>{const g=L.geo();return g.lamps.map(([x,y])=>[x,y,98,0]).concat(g.pumps.map(([x,y])=>[x,y,46,3]),[[g.altar[0],g.altar[1],96,3],[g.c,g.m+6,80,0]])}}},
+  tubes(){return isLand?[[440,676,1]]:[[256,1046,2]]},
+  kind:f=>{const g=LEVELS.find(l=>l.id==='grave').geo();f('grass',0,0,W0,H0);for(const r of g.paths)f('dirt',...r)},
+  ground(g,R){const o=this.geo?this.geo():LEVELS.find(l=>l.id==='grave').geo();G.grass(g,R,0,0,W0,H0,'#4f6b3e','#41592f','#637f4a');
+    for(const[x,y,w,h]of o.paths){G.fill(g,'#5c4f40',x-2,y-2,w+4,h+4);G.fill(g,'#857660',x,y,w,h);G.speck(g,R,['#75674f','#978871','#5c4f40'],w*h/50|0,x,y,w,h);for(let i=0;i<(w+h)/6;i++){G.blob(g,R,'#857660',x+R()*w,R()<.5?y:y+h,6,3);G.blob(g,R,'#857660',R()<.5?x:x+w,y+R()*h,3,6)}}
+    for(let i=0;i<150;i++){g.fillStyle=['#a8562a','#c97a2a','#7a4a2a'][i%3];g.fillRect(R()*W0|0,110+R()*(H0-120)|0,2,1)}},
+  props(P,R){const o=LEVELS.find(l=>l.id==='grave').geo(),st=['gs1','gs3','gs4','gs8','gs3','gs7','gs5','gs1','gs6','gs2','gs4'];
+    for(let x=22;x<W0+20;x+=43){P(R()<.12?'gFenceD':'gFence',x,o.fence[0]);if(Math.abs(x-o.c)>72)P(R()<.14?'gFenceD':'gFence',x,o.fence[1])}
+    for(let x=34;x<W0;x+=74)P(['gPine','gPineF','gPineC','gTrunk'][(x/74|0)%4],x+R()*10,58+R()*22);
+    P('gMaus',o.c,o.m,{poi:1});for(const[k,x,y]of o.crypts)P(k,x,y,{poi:1});let k=0;
+    for(const[x0,y0,x1,y1]of o.plots)for(let y=y0+36;y<=y1-14;y+=64)for(let x=x0+14;x<=x1-10;x+=50){const q=R();if(q<.1)continue;if(q<.16){P('gPineC',x,y+10);continue}P(st[k++%st.length],x,y,{poi:R()<.3});if(R()<.8)P(R()<.12?'gCoffin':'gMound',x,y+27)}
+    ['hotdog','stallR','drinks','picnic1','picnic2'].forEach((n,i)=>o.party[i]&&P(n,...o.party[i],{poi:1}));
+    const[ax,ay]=o.altar;P('gAltar',ax,ay,{poi:1});P('gFire',ax-46,ay-4);P('gFire',ax+46,ay-4);P('gColumn',ax-82,ay-4);P('gColumn',ax+82,ay-4);
+    for(const[x,y]of o.lamps)P('gLamp',x,y);o.pumps.forEach(([x,y],i)=>P(i%2?'gPumpT':'gPump',x,y));
+    if(isLand){P('gHay',470,690);P('gBench',o.c-120,690,{poi:1});P('gObel',o.c-88,250);P('gObel',o.c+88,250);P('gBench',o.c+130,690,{poi:1})}else{P('gHay',160,1070);P('gHay',60,1060);P('gObel',268,262);P('gObel',452,262);P('gBench',470,1064,{poi:1});P('gRocks',664,1060)}}},
+
 { id:'finale',name:'Everybody is Benny',paper:'#b08cff',time:150,crowd:326,looks:0,music:'t_finale',clones:1,
   twist:'Somebody at the swap meet sold two hundred copies of his outfit. Only the real one has the mustache AND tan shorts AND the yellow fanny pack.',
   quip:'I’ve never felt so understood.',

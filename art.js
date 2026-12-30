@@ -168,6 +168,7 @@ function drawPose(g,ox,p,dir,step){ // dir 0 down 1 up 2 right ; step 0 stand 1 
     case'skull':R(hx0,hy-2,HW,HH+1,'#f7f5ff');R(hx0+HW-2,hy-1,2,HH,'#d2cfe6');if(back)break;R(side?CX+1:CX-4,hy+2,3,3,OL);R(side?CX+4:CX+1,hy+2,side?1:3,3,OL);for(let i=0;i<3;i++)R(CX-3+i*2+(side?2:0),hy+6,1,2,OL);break;
     case'banana':R(hx0-1,hy-3,HW+2,4,'#ffd21f');R(hx0-1,hy,2,HH,'#ffd21f');R(hx0+HW-1,hy,2,HH,'#e0a81a');if(back)R(hx0-1,hy,HW+2,HH,'#ffd21f');R(CX-3,hy-6,6,3,'#ffd21f');R(CX-1,hy-9,3,3,'#8a5a34');break;
     case'veil':R(hx0-2,hy-2,HW+4,3,'#ffffff');R(hx0-2,hy,3,14,'#eef0ff');R(hx0+HW-1,hy,3,14,'#d9dcf2');if(back)R(hx0-2,hy,HW+4,15,'#eef0ff');for(let i=0;i<4;i++)R(hx0+i*3,hy-3,2,2,i%2?'#ff9fce':'#ffffff');break;
+    case'pumpkin':R(hx0-2,hy-2,HW+4,HH+2,'#f07a1e');R(hx0-1,hy-3,HW+2,HH+4,'#f07a1e');for(const x of[1,5,9])R(hx0+x,hy-3,1,HH+4,'#c9560f');R(CX-1,hy-6,3,3,'#2f7a3a');if(back)break;R(side?CX+1:CX-4,hy+2,3,2,'#ffe15a');R(side?CX+4:CX+1,hy+2,side?2:3,2,'#ffe15a');R(CX-3+(side?3:0),hy+6,side?4:7,2,'#ffe15a');break;
     case'fedora':R(hx0+1,hy-4,HW-2,4,hc);R(hx0+1,hy-1,HW-2,1,'#171420');R(hx0-2,hy,HW+4,1,hs);break;
     case'rainhood':R(hx0-1,hy-2,HW+2,4,hc);R(hx0-1,hy,2,HH+1,hc);R(hx0+HW-1,hy,2,HH+1,hs);if(back)R(hx0-1,hy,HW+2,HH+1,hc);break;
   }
@@ -218,3 +219,11 @@ function tubeFrames(col){const N=10,c=mk(56*N,96),g=c.getContext('2d');const R=(
     const hx=o+bx(66);for(let i=0;i<7;i++){R(hx-6+i*2,14-(f+i)%3*2-3,1,6,'#ffd21f')}R(hx-5,24,4,4,'#fff');R(hx+1,24,4,4,'#fff');R(hx-4+(f%2),25,2,2,OL);R(hx+2+(f%2),25,2,2,OL);R(hx-4,31,8,3,OL);R(hx-3,31,6,1,'#fff');
     for(const s of[-1,1]){let ax=o+bx(46)+s*6,ay=40;for(let i=0;i<18;i++){ax+=s*.75;ay-=Math.sin(t*2+s*1.3+i*.2)*1.5;ax=Math.max(o+2,Math.min(o+52,ax));R(ax-1,ay,4,4,i%2?col:dk)}}}
   outline(c);return{a:c,N,w:56,h:96}}
+
+const BATS=[['k...........k','kk...k.k...kk','kkkk.kkk.kkkk','.kkkkkkkkkkk.','....kkkkk....','.....k.k.....'],['.....k.k.....','..kkkkkkkkk..','.kkkkkkkkkkk.','kkk..kkk..kkk','kk....k....kk','k...........k']];
+const GULLS=[['ww.........ww','.www.....www.','...wwwwwww...','.....www.....'],['.....www.....','..wwwwwwwww..','.nnn.....nnn.','nn.........nn']];
+const COSTUMES=[()=>({top:'#f7f5ff',pat:'ghost',bottom:'#f7f5ff',hat:'ghost',skin:'#f7f5ff',hairStyle:'bald',shoe:'#2b2b3a',leg:'long',hold:pick([null,'bag'])}),
+  ()=>({top:'#2b2b3a',pat:'bones',bottom:'#2b2b3a',hat:'skull',skin:'#f7f5ff',hairStyle:'bald',shoe:'#2b2b3a',long:true,leg:'long',hold:null}),
+  ()=>({top:pick(['#3b2a55','#2b2b3a','#2f6b3f']),pat:'solid',leg:'dress',long:true,hat:'wizard',hatc:'#33264a',hairStyle:'long',hair:pick(['#8f2f1e','#2a1b1c','#7be04a']),skin:pick(['#8fd05a',...SKIN]),hold:pick([null,'bag'])}),
+  ()=>({top:pick(['#2b2b3a','#5a3a1e','#2f6b3f']),pat:'solid',long:true,leg:'long',bottom:'#2b2b3a',hat:'pumpkin',hairStyle:'bald',hold:pick([null,'bag'])}),
+  ()=>({top:'#2b2b3a',pat:'open',top2:'#b3342e',long:true,leg:'long',bottom:'#2b2b3a',hat:null,hair:'#171420',hairStyle:'flat',skin:'#e9e6f5',hold:null})];

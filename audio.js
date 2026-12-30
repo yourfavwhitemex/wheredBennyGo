@@ -1,8 +1,8 @@
 // Sound: short effects, one looping track per place, and Benny's keys panned to where he is.
 // The songs are original to this game. Each file carries a little extra on both ends so the loop point is seamless.
-const SONGS={"t_theme":49.65517,"t_swap":58.77551,"t_beach":57.83132,"t_arcade":55.65218,"t_fair":41.37932,"t_rain":46.82927,"t_finale":44.65116};
+const SONGS={"t_theme":49.65517,"t_swap":58.77551,"t_beach":57.83132,"t_arcade":55.65218,"t_fair":41.37932,"t_rain":46.82927,"t_grave":45.71429,"t_finale":44.65116};
 const Snd=(()=>{let ac,master,mus,musG,rainSrc,rainG,want=null,raw={},buf={};let on=true;try{on=localStorage.getItem('benny-sound')!=='off'}catch(e){}
-  const names=['click','miss','extra','open','star','win','lose','jingle','paper','v1','v2','v3','v4'];
+  const names=['click','miss','extra','open','star','win','lose','jingle','paper','step','thud','whump','clang','wood','stone','bell','v1','v2','v3','v4'];
   const get=n=>raw[n]||(raw[n]=fetch('snd/'+n+'.mp3').then(r=>r.arrayBuffer()).catch(()=>null));
   const dec=async n=>{if(buf[n])return buf[n];const a=await get(n);if(!a||!ac)return null;return buf[n]=await new Promise(r=>ac.decodeAudioData(a.slice(0),r,()=>r(null)))};
   const play=(n,{v=1,pan=0,rate=1}={})=>{if(!ac||!on)return;dec(n).then(b=>{if(!b)return;const s=ac.createBufferSource(),g=ac.createGain();s.buffer=b;s.playbackRate.value=rate;g.gain.value=v;s.connect(g);
