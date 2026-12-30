@@ -11,25 +11,40 @@ const G={ // ground brushes
   grass(g,R,x,y,w,h,a='#5fa03a',b='#4f8f34',c='#7dba4a'){G.fill(g,a,x,y,w,h);for(let i=0;i<w*h/420;i++)G.blob(g,R,R()<.6?b:c,x+R()*w,y+R()*h,3+R()*9,2+R()*4);
     for(let i=0;i<w*h/160;i++){const px=x+R()*w|0,py=y+R()*h|0;g.fillStyle=R()<.5?c:'#3f7a2c';g.fillRect(px,py,1,2);g.fillRect(px+2,py+1,1,1)}}
 };
+// ---------- the swap meet: sun-bleached lot, sarape blankets, bright canopies and a lowrider show ----------
+const SW={
+  rugs:[['#d8362c','#ffc21f','#f4efe2','#1f7fd6'],['#1f7fd6','#f4efe2','#ff8a1f','#0f4f96'],['#ff6fa5','#fff0c9','#d8362c','#ffb21f'],['#12a594','#f4efe2','#ffc21f','#0b6b62'],['#ff8a1f','#d8362c','#ffe08a','#8a2b1c'],['#f4efe2','#d8362c','#1f7fd6','#c9bfa8']],
+  rug(g,R,x,y,w,h,i){const c=SW.rugs[i%6];G.fill(g,'#6f665f',x+2,y+2,w,h);G.fill(g,c[0],x,y,w,h);for(let k=5,j=0;k<w-4;j++){const s=[3,2,6,2,4][j%5];G.fill(g,c[1+j%3],x+k,y,s,h);k+=s+[3,5,4][j%3]}g.fillStyle=c[1];for(let k=y;k<y+h;k+=2){g.fillRect(x-2,k,2,1);g.fillRect(x+w,k,2,1)}},
+  junk(g,R,x,y,w,h){for(let j=0;j<h-7;j+=11)for(let i=3;i<w-9;i+=11){if(R()<.16)continue;const a=x+i+(R()*3|0),b=y+3+j+(R()*2|0),c=['#e8442e','#ffc21f','#f4f0e4','#2c2a3a','#1f9fd6','#ff7fae','#c97a3a','#2fae78'][R()*8|0],k=R()*6|0;g.fillStyle='#2b2333';
+    if(k===0){g.fillRect(a,b,8,6);g.fillStyle=c;g.fillRect(a+1,b+1,6,4);g.fillStyle='#cfe9f2';g.fillRect(a+2,b+2,3,2)}else if(k===1){g.fillRect(a+1,b,5,7);g.fillStyle=c;g.fillRect(a+2,b+1,3,5)}else if(k===2){g.fillRect(a,b+1,9,5);g.fillStyle=c;g.fillRect(a+1,b+2,3,3);g.fillRect(a+5,b+2,3,3)}
+    else if(k===3){g.fillRect(a+1,b+1,6,6);g.fillStyle=c;g.fillRect(a+2,b+2,4,4);g.fillStyle='#fff';g.fillRect(a+2,b+2,1,1)}else if(k===4){g.fillRect(a,b,9,7);g.fillStyle=c;g.fillRect(a+1,b+1,7,2);g.fillStyle='#f4f0e4';g.fillRect(a+1,b+4,7,2)}else{g.fillRect(a+2,b,4,3);g.fillRect(a,b+3,8,4);g.fillStyle=c;g.fillRect(a+3,b+1,2,2);g.fillRect(a+1,b+4,6,2)}}},
+  lot(g,R,lines){G.fill(g,'#aca08f');G.speck(g,R,['#b9ae9c','#9f9382','#c4baa8','#95897a'],17000);
+    for(let i=0;i<34;i++)G.blob(g,R,i%3?'#a29685':'#b8ac99',R()*W0,60+R()*(H0-60),16+R()*40,6+R()*12);for(let i=0;i<14;i++)G.blob(g,R,'#857a70',R()*W0,90+R()*(H0-100),4+R()*9,2+R()*4);
+    for(let i=0;i<30;i++)G.crack(g,R,'#857a70',R()*W0,R()*H0,12+R()*30);
+    g.fillStyle='#fff3cf';for(const y of lines)for(let x=26;x<W0;x+=46)g.fillRect(x,y,2,62);
+    G.fill(g,'#d3a862',0,0,W0,40);G.speck(g,R,['#bf924c','#e6c281','#a97e40'],1800,0,0,W0,40);for(let x=0;x<W0;x+=16){G.fill(g,'#e8442e',x,40,8,5);G.fill(g,'#fff6e0',x+8,40,8,5)}G.fill(g,'#7e7268',0,45,W0,2)},
+  carpet(g,x,y,w,h){G.fill(g,'#6f665f',x+3,y+3,w,h);G.fill(g,'#ffc21f',x,y,w,h);G.tiles(g,'#fbf6ea','#2a2533',14,x+4,y+4,w-8,h-8);G.fill(g,'#d8362c',x+18,y+18,w-36,h-36);G.fill(g,'#b9271f',x+18,y+h-22,w-36,4);g.fillStyle='#ffc21f';g.fillRect(x+22,y+22,w-44,2);g.fillRect(x+22,y+h-26,w-44,2)},
+  paper(g,R,y0,y1){for(let i=0;i<150;i++){g.fillStyle=['#fffaf0','#e8442e','#ffc21f','#1f9fd6','#ff7fae'][i%5];g.fillRect(R()*W0|0,y0+R()*(y1-y0)|0,R()<.4?3:2,2)}},
+  row(P,R,xs,y,o){const st=['stallR','stallB','stallY','stallP','stallO','stallG'],sm=['jTv','jRadio','jWasher','jTire','jPlant','jCart','box','jTub','jMann','jCactus'],big=['rack','ctable','jSofa','jBooks','fruit','dflow','jChair','jFreezer','bread','boxes'];
+    xs.forEach((x,i)=>{const sp=o.special&&o.special[i];if(sp){P(sp,x,y,{poi:1});return}if((i+o.k)%3===2){P(big[(i*3+o.k*4)%10],x,y,{poi:1});P(sm[(i*3+o.k)%10],x+36,y-2)}else{P(st[(i+o.k*2)%6],x,y,{poi:1});P(sm[(i*7+o.k*3)%10],x+40,y-3);if((i+o.k)%2)P(sm[(i*5+o.k*2+4)%10],x-38,y+1)}})},
+  rugs2(g,R,xs,y,k){xs.forEach((x,i)=>{const w=68+((i*13+k*7)%3)*10,h=((i+k)%3?26:36);SW.rug(g,R,x-w/2|0,y+7,w,h,i+k*2);SW.junk(g,R,x-w/2|0,y+7,w,h)})}
+};
+const swX=(a,b,n)=>Array.from({length:n},(_,i)=>a+(b-a)*i/(n-1)|0);
+const swRows=()=>isWideSwap()?[[256,swX(84,W0-84,Math.round((W0-168)/112)+1),0],[408,swX(84,W0-84,Math.round((W0-168)/112)+1).filter(x=>Math.abs(x-W0/2)>SW.half+48),1],[566,swX(132,W0-132,Math.round((W0-264)/112)+1),2]]:[[258,swX(76,644,6),0],[418,swX(116,604,5),1],[770,swX(76,644,6),2],[930,swX(116,604,5),3]];
+const isWideSwap=()=>H0<W0;SW.half=196;
+const swapGround=(g,R)=>{const L=isWideSwap();SW.lot(g,R,L?[60,616]:[60,1010]);for(const[y,xs,k]of swRows())SW.rugs2(g,R,xs,y,k);if(L)SW.carpet(g,(W0>>1)-SW.half,330,SW.half*2,104);else SW.carpet(g,96,498,528,152);SW.paper(g,R,130,H0-100)};
+const swapProps=(P,R)=>{const L=isWideSwap(),cars=['sedan0','suv0','truck0','hatch0','van0','sedan1'],n=(W0-60)/46|0,by=L?676:1072;
+  for(let i=0;i<=n;i++){if(i%7!==3)P(cars[R()*6|0],50+i*46,118);if(i%6!==2&&Math.abs(i-n/2)>1.6)P(cars[R()*6|0],50+i*46,by)}
+  for(let x=70,i=0;x<W0;x+=100,i++)P(['treeL','palm6','jCactus','palm6'][i%4],x,40);
+  for(const[y,xs,k]of swRows()){const s={};if(k===0)s[xs.length>>1]='hotdog';if(k===1)s[xs.length-1]='drinks';if(k===2)s[1]='hotdog';if(k===(L?1:3))s[0]='info';SW.row(P,R,xs,y,{k,special:s})}
+  if(L){const c=W0>>1;[['lowP',-138],['lowG',-46],['lowT',46],['lowW',138]].forEach(([k,d])=>P(k,c+d,402,{poi:1}));P('jSpeaker',c-SW.half-14,430);P('jSpeaker',c+SW.half+14,430)}
+  else{[['lowP',190,566],['lowT',360,566],['lowG',530,566],['lowW',275,626],['lowG',445,626]].forEach(([k,x,y])=>P(k==='lowG'&&y>600?'lowP':k,x,y,{poi:1}));P('jSpeaker',80,644);P('jSpeaker',640,644)}};
+const swapFlags=()=>{const c=W0>>1,y=isWideSwap()?[182,318,470]:[184,330,484,690,846];return y.flatMap((v,i)=>i%2?[[30,v,c-90,v],[c-80,v,c+80,v],[c+90,v,W0-30,v]]:[[30,v,c-10,v],[c+10,v,W0-30,v]])};
 const LEVELS=[
 { id:'swap',name:'The swap meet',paper:'#ffe100',time:120,crowd:264,looks:7,music:'t_swap',
   twist:'He said he was “just looking.” That was an hour ago.',
   quip:'What? I was about to buy a second waffle iron.',
-  ground(g,R){G.fill(g,'#8d8a8c');G.speck(g,R,['#9a979a','#807d80','#a5a1a2','#77747a'],16000);
-    for(let i=0;i<26;i++)G.blob(g,R,'#847f84',R()*W0,R()*H0,14+R()*30,6+R()*10);
-    for(let i=0;i<26;i++)G.crack(g,R,'#6d6a72',R()*W0,R()*H0,12+R()*26);
-    g.fillStyle='#e9dfa8';for(const y of[60,1010])for(let x=26;x<W0;x+=46){g.fillRect(x,y,2,62)}
-    for(const y of[330,540,750])for(let x=30;x<W0;x+=46)for(let k=0;k<34;k+=1)if(R()<.72)g.fillRect(x,y+k,2,1);
-    G.fill(g,'#c9b48a',0,0,W0,40);G.speck(g,R,['#b59d70','#dcc9a0','#a58c60'],1500,0,0,W0,40);G.fill(g,'#d9d4c8',0,40,W0,5);G.fill(g,'#a7a29a',0,45,W0,2);
-    for(let i=0;i<60;i++){g.fillStyle=['#f2f0e6','#e8442e','#ffc21f'][i%3];g.fillRect(R()*W0|0,130+R()*860|0,3,2)}},
-  props(P,R){ const cars=['sedan0','suv0','truck0','hatch0','van0','sedan1'];
-    for(let i=0;i<15;i++){if(i%7!==3)P(cars[R()*6|0],50+i*46,118);if(i%6!==2&&(i<6||i>8))P(cars[R()*6|0],50+i*46,1072)}
-    for(let x=70;x<W0;x+=150)P(x%300<150?'treeL':'palm6',x,40);
-    const kinds=['stallR','stallG','rack','stallR','ctable','fruit','stallG','boxes','dflow','stallR','bread','rack','stallG','ctable'];let k=0;
-    for(const[y,off]of[[262,0],[462,36],[668,0],[872,36]])for(let i=0;i<6;i++){if((i===3&&off===0)||(i===5&&off))continue;const x=80+off+i*112;
-      P(kinds[k++%kinds.length],x,y,{poi:1});if(R()<.5)P(pick(['box','cone','trash']),x+38,y-4)}
-    P('hotdog',416,262,{poi:1});P('drinks',672,462,{poi:1});P('hotdog',416,668,{poi:1});P('info',672,872,{poi:1});},
-  bunting:[[30,190,350,190],[370,190,690,190],[30,596,350,596],[370,596,690,596]]},
+  ground:swapGround,props:swapProps,get bunting(){return swapFlags()}},
 
 { id:'beach',name:'The boardwalk',paper:'#4fc8ff',time:130,crowd:299,looks:14,music:'t_beach',sea:196,skaters:12,
   twist:'Skaters come through fast. He’s wearing a windbreaker at the beach, so that helps.',
@@ -148,19 +163,8 @@ const LAMPS=[345,460,690,800].flatMap(y=>[110,290,430,610].map(x=>[x,y])).concat
 const across=(a,b,step,f)=>{const n=Math.max(1,Math.round((b-a)/step));for(let i=0;i<=n;i++)f(a+(b-a)*i/n,i,n)};
 const LAND={
 swap:{
-  ground(g,R){G.fill(g,'#8d8a8c');G.speck(g,R,['#9a979a','#807d80','#a5a1a2','#77747a'],16000);
-    for(let i=0;i<26;i++)G.blob(g,R,'#847f84',R()*W0,R()*H0,14+R()*30,6+R()*10);for(let i=0;i<26;i++)G.crack(g,R,'#6d6a72',R()*W0,R()*H0,12+R()*26);
-    g.fillStyle='#e9dfa8';for(const y of[60,606])for(let x=26;x<W0;x+=46)g.fillRect(x,y,2,62);
-    for(const y of[288,438])for(let x=30;x<W0;x+=46)for(let k=0;k<30;k++)if(R()<.72)g.fillRect(x,y+k,2,1);
-    G.fill(g,'#c9b48a',0,0,W0,40);G.speck(g,R,['#b59d70','#dcc9a0','#a58c60'],1500,0,0,W0,40);G.fill(g,'#d9d4c8',0,40,W0,5);G.fill(g,'#a7a29a',0,45,W0,2);
-    for(let i=0;i<60;i++){g.fillStyle=['#f2f0e6','#e8442e','#ffc21f'][i%3];g.fillRect(R()*W0|0,130+R()*460|0,3,2)}},
-  props(P,R){const cars=['sedan0','suv0','truck0','hatch0','van0','sedan1'],n=(W0-60)/46|0;
-    for(let i=0;i<=n;i++){if(i%7!==3)P(cars[R()*6|0],50+i*46,118);if(i%6!==2&&Math.abs(i-n/2)>1.6)P(cars[R()*6|0],50+i*46,668)}
-    for(let x=70;x<W0;x+=150)P(x%300<150?'treeL':'palm6',x,40);
-    const kinds=['stallR','stallG','rack','stallR','ctable','fruit','stallG','boxes','dflow','stallR','bread','rack','stallG','ctable'];let k=0;
-    [[256,0],[404,1],[552,0]].forEach(([y,o])=>across(o?120:72,W0-(o?70:84),112,(x,i,m)=>{const big=i===(o?m-1:m>>1)?(o?'drinks':'hotdog'):o&&i===1?'info':null;P(big||kinds[k++%kinds.length],x,y,{poi:1});if(!big&&R()<.5)P(pick(['box','cone','trash']),x+38,y-4)}))},
-  get bunting(){const c=W0/2;return[[30,186,c-10,186],[c+10,186,W0-30,186],[30,478,c-10,478],[c+10,478,W0-30,478]]},
-  tubes:()=>[[W0*.29|0,330,0],[W0*.73|0,478,1],[W0*.52|0,610,2]],
+  ground:swapGround,props:swapProps,get bunting(){return swapFlags()},
+  tubes:()=>[[(W0>>1)-SW.half-44,440,0],[(W0>>1)+SW.half+44,440,1],[W0>>1,612,2]],
   kind:f=>{f('asphalt',0,0,W0,H0);f('dirt',0,0,W0,40)}},
 beach:{lane:[572,606],
   ground(g,R){G.fill(g,'#1f86c9',0,0,W0,210);G.fill(g,'#2f9fd8',0,90,W0,60);G.fill(g,'#49bbe2',0,150,W0,46);

@@ -2,7 +2,7 @@
 // Order: shadow map -> surface buffers -> reflections -> light in the air -> lighting -> particles -> blur, grade.
 const FXLIST=['Procedural noise','Normal maps','Roughness maps','Ambient occlusion','HDRI sky','Soft shadows','Planar reflection','Subsurface scattering','Volumetric light','Motion blur','Color grade','Particles','Fog and weather'];
 const LOOKS_GL={
-  swap:{shimmer:1,mist:[.80,.70,.55,.10],env:0,L:[.62,-.34],sun:[1.12,1.02,.84],amb:[.40,.42,.47],fog:.35,clouds:.55,pud:.72,rot:0,grade:{lift:[.012,.008,.02],gain:[1.05,1.01,.94],sat:1.1,con:1.09},parts:'dust'},
+  swap:{rays:1,confetti:1,mist:[.80,.70,.55,.05],env:0,L:[.62,-.34],sun:[1.12,1.02,.84],amb:[.40,.42,.47],fog:.35,clouds:.45,pud:2,rot:0,grade:{lift:[.012,.008,.02],gain:[1.05,1.01,.94],sat:1.1,con:1.09},parts:'dust'},
   beach:{mist:[.92,.80,.74,.42],band:[206,120],env:1,L:[1.12,.44],sun:[1.42,.94,.50],amb:[.40,.38,.50],fog:.6,clouds:.25,pud:2,grade:{lift:[.03,.008,.03],gain:[1.07,.99,.9],sat:1.12,con:1.07},parts:'sand'},
   arcade:{mist:[.42,.26,.62,.22],env:2,L:[.25,.12],sun:[.20,.17,.34],amb:[.42,.35,.62],fog:.9,clouds:0,pud:2,grade:{lift:[.02,.0,.045],gain:[1.04,.98,1.06],sat:1.18,con:1.08},lamp:[1.0,.9,1.1],lh:58,parts:'motes'},
   fair:{mist:[.34,.32,.46,.26],env:3,L:[-.8,.4],sun:[.13,.17,.36],amb:[.125,.13,.28],fog:1.0,clouds:.3,pud:2,grade:{lift:[.01,.008,.04],gain:[1.07,1.0,.95],sat:1.14,con:1.08},lamp:[2.5,1.6,.75],lh:50,parts:'fireflies'},
@@ -156,9 +156,8 @@ void main(){vec2 p=floor(gl_FragCoord.xy)*2.;int K=uTier>0?6:11;float st=125./fl
 const FXV=HEAD+`layout(location=0)in vec4 a0;layout(location=1)in vec4 a1;layout(location=2)in vec4 a2;uniform vec2 uTS;out vec2 vU;flat out vec4 vC;
 const vec2 Q[6]=vec2[6](vec2(0,0),vec2(1,0),vec2(0,1),vec2(0,1),vec2(1,0),vec2(1,1));void main(){vec2 q=Q[gl_VertexID];vU=(a1.xy+q*a1.zw)/uTS;vC=a2;gl_Position=vec4((a0.xy+q*a0.zw)/uV*2.-1.,0,1);}`;
 const FXF=HEAD+`uniform sampler2D uX;uniform float uTex;in vec2 vU;flat in vec4 vC;out vec4 o;void main(){vec4 t=uTex>.5?texture(uX,vU):vec4(1);if(uTex>.5){if(t.a<.05)discard;t.rgb=lin(t.rgb);}o=vec4(t.rgb*vC.rgb,t.a*vC.a);}`;
-const POST=HEAD+`uniform sampler2D uC,uVo,u2;uniform sampler3D uLut;uniform vec2 uCam;uniform vec3 uIris;uniform float uVol,uShim,uLas;uniform vec4 uMist,uBank;uniform vec2 uBand;out vec4 o;
+const POST=HEAD+`uniform sampler2D uC,uVo,u2;uniform sampler3D uLut;uniform vec2 uCam;uniform vec3 uIris;uniform float uVol,uRay,uLas;uniform vec4 uMist,uBank;uniform vec2 uBand;out vec4 o;
 void main(){ivec2 q=ivec2(gl_FragCoord.xy);vec2 px=vec2(q),W=px+uO;bool wx=fx(12);
- if(wx&&uShim>0.){float k=smoothstep(.45,.7,vn(W*.012+uT*.2));q.x=clamp(q.x+int(floor(sin(W.y*.42+uT*6.)*1.1*k+.5)),0,int(uV.x)-1);}
  vec3 c=texelFetch(uC,q,0).rgb;
  if(fx(9)&&uTier<2){vec2 v=(texelFetch(u2,q,0).ba-.5)*2.*16.;if(abs(v.x)<.2){for(int i=-1;i<=1;i+=2){vec2 e=(texelFetch(u2,clamp(q+ivec2(i*4,0),ivec2(0),ivec2(uV)-1),0).ba-.5)*32.;if(abs(e.x)>abs(v.x))v=e;}}
   if(abs(v.x)<.2)v.x=0.;if(abs(v.y)<.2)v.y=0.;v+=uCam;float l=length(v);if(l>.8){v*=min(l,13.)/l;vec3 s=c;float w=1.;for(int i=0;i<7;i++){vec2 e=clamp(px+v*((float(i)+bay(q))/7.-.5)+.5,vec2(0),uV-1.);s+=texelFetch(uC,ivec2(e),0).rgb;w++;}c=s/w;}}
@@ -167,6 +166,7 @@ void main(){ivec2 q=ivec2(gl_FragCoord.xy);vec2 px=vec2(q),W=px+uO;bool wx=fx(12
   float op=uMist.a*m;if(uBand.y>0.)op*=exp(-pow((W.y-uBand.x)/uBand.y,2.)*2.2);
   if(uBank.z>0.){float e=abs(W.x-uBank.x+(n-.5)*300.+(n2-.5)*60.)/uBank.y;op=max(op,uBank.z*smoothstep(1.,.45,e)*(.72+.28*n2));}
   op=floor(op*9.+bay(q))/9.;c=mix(c,uMist.rgb*(.5+.35*n2)+vo*.7,clamp(op,0.,.86));}
+ if(wx&&uRay>0.){float u=W.x*.86+W.y*.5,r=smoothstep(.46,.78,vn(vec2(u*.011-uT*.05,2.5))*.7+vn(vec2(u*.034-uT*.09,7.5))*.3);r=floor(r*5.+bay(q))/5.;c=c*(1.+r*vec3(.42,.32,.10)*uRay)+r*vec3(.030,.021,.006);} // sunbeams only add light, they never move a pixel
  if(uLas>0.&&W.x>0.&&W.x<uW.x&&W.y>88.&&W.y<uW.y)for(int i=0;i<6;i++){float fi=float(i);vec2 o0=vec2((fi+.5)/6.*uW.x,88.),d=W-o0;float an=sin(uT*(1.3+fi*.21)+fi*1.7)*.85;vec2 dr=vec2(sin(an),cos(an));float al=dot(d,dr),ds=abs(d.x*dr.y-d.y*dr.x);if(al>0.){vec3 lc=i%3==0?vec3(1.,.15,.5):i%3==1?vec3(.1,.9,1.):vec3(.4,1.,.2);c+=lc*uLas*(step(ds,.8)*.75+.16*smoothstep(7.,0.,ds));}}
  c=mix(c,1.-exp(-max(c-.62,0.)*1.6)*.38,step(.62,c));c=pow(clamp(c,0.,1.),vec3(1./2.2));
  if(fx(10)){c=texture(uLut,c*(15./16.)+.5/16.).rgb;vec2 e=px/uV-.5;c*=1.-dot(e,e)*.34;}
@@ -248,6 +248,7 @@ function particles(w,dt,ox,oy,vw,vh,puffs){const t=look.parts,A=vw*vh/330000,rx=
   if(w.debris&&w.debris.dust){const D=w.debris;w.debris=null;if(on[11])for(let i=0;i<D.n;i++){const a=i/D.n*6.28;emit({x:D.x+Math.cos(a)*20,y:D.y+Math.sin(a)*8,h:2,vx:Math.cos(a)*56,vy:Math.sin(a)*30,vh:14,l:.7,L:.7,s:4,grow:4,c:[.75,.68,.56],a:.6})}}
   if(w.debris){const D=w.debris;w.debris=null;if(on[11])for(let i=0;i<D.n;i++){const a=Math.random()*6.28,s=30+Math.random()*130,f=i%3;emit({x:D.x,y:D.y,h:8,vx:Math.cos(a)*s,vy:Math.sin(a)*s*.6,vh:70+Math.random()*150,g:240,l:1.1+Math.random()*1.1,L:2.2,s:f?2:3,c:f===0?[.25,.2,.28]:f===1?[3,1.5,.35]:[[1.6,.35,.7],[.3,1.3,1.6],[1.6,1.3,.3]][i%9/3|0],a:1,hot:f===1})}}
   if(on[11]){
+    if(look.confetti&&n(7)){const c=[[1.5,.3,.25],[1.5,1.1,.2],[.25,.7,1.5],[1.5,.5,.9],[1.5,1.45,1.3]][Math.random()*5|0];emit({x:rx(),y:ry()+40,h:110,vx:8+Math.random()*10,vy:0,vh:-13,l:7,L:7,s:2,c,a:1,w:1,flut:1})}
     if(t==='dust'||t==='motes'){for(let i=0;i<2;i++)if(n(26))emit({x:rx(),y:ry(),h:10+Math.random()*60,vx:4+Math.random()*8,vy:-1,vh:-1,l:5,L:5,s:1,c:t==='motes'?[1.1,.8,1.6]:[1.5,1.35,1.0],a:.5,w:1});if(t==='dust'&&n(2.2))emit({x:ox-8,y:ry(),h:4,vx:34+Math.random()*30,vy:Math.random()*8-4,vh:0,l:9,L:9,s:3,c:[.86,.82,.7],a:1,flut:1})}
     if(t==='sand'){if(n(60))emit({x:rx(),y:oy+Math.random()*vh,h:2+Math.random()*5,vx:52+Math.random()*50,vy:4,vh:0,l:1.3,L:1.3,s:1,c:[1.25,.95,.55],a:.6});if(n(14))emit({x:rx(),y:ry(),h:20+Math.random()*60,vx:9,vy:0,vh:-1,l:5,L:5,s:1,c:[2,1.4,.8],a:.55,w:1})}
     if(t==='fireflies'){if(n(16))emit({x:rx(),y:ry(),h:8+Math.random()*30,vx:0,vy:0,vh:2,l:5,L:5,s:2,c:[1.6,2.4,.5],a:1,w:3,blink:1})}
@@ -337,7 +338,7 @@ function render(w,o){ // o: ox oy fx fy vw vh z dpr pw ph dt cam iris list pose 
   gl.disable(gl.BLEND);gl.bindVertexArray(vaoFs);
   // 7 blur, tone, grade, palette
   let cvx=0,cvy=0;if(lastCam&&lastCam.w===w){const k=Math.min(1,.0166/Math.max(o.dt,.004));cvx=(o.cam.x-lastCam.x)*k*.8;cvy=(o.cam.y-lastCam.y)*k*.8;if(Math.hypot(cvx,cvy)>60)cvx=cvy=0}lastCam={w,x:o.cam.x,y:o.cam.y};if(!o.blur)cvx=cvy=0;
-  gl.bindFramebuffer(gl.FRAMEBUFFER,rt.p.f);u=use('po');gl.uniform2f(u.uCam,cvx,cvy);gl.uniform1f(u.uVol,vol?1:0);gl.uniform1f(u.uShim,look.shimmer||0);gl.uniform1f(u.uLas,w.dance&&on[12]?1:0);gl.uniform4fv(u.uMist,look.mist);gl.uniform2fv(u.uBand,look.band||[0,0]);const bk=w.bankS||[0,1,0];gl.uniform4f(u.uBank,bk[0],bk[1],bk[2],0);const ir=o.iris;gl.uniform3f(u.uIris,ir?ir.x-ox:0,ir?ir.y-oy:0,ir?ir.r:-1);bind(u,{uC:rt.c.t,uVo:rt.vo.t,u2:rt.g2.t,uLut:T.lut});full();
+  gl.bindFramebuffer(gl.FRAMEBUFFER,rt.p.f);u=use('po');gl.uniform2f(u.uCam,cvx,cvy);gl.uniform1f(u.uVol,vol?1:0);gl.uniform1f(u.uRay,look.rays||0);gl.uniform1f(u.uLas,w.dance&&on[12]?1:0);gl.uniform4fv(u.uMist,look.mist);gl.uniform2fv(u.uBand,look.band||[0,0]);const bk=w.bankS||[0,1,0];gl.uniform4f(u.uBank,bk[0],bk[1],bk[2],0);const ir=o.iris;gl.uniform3f(u.uIris,ir?ir.x-ox:0,ir?ir.y-oy:0,ir?ir.r:-1);bind(u,{uC:rt.c.t,uVo:rt.vo.t,u2:rt.g2.t,uLut:T.lut});full();
   // 8 scale up, whole pixels only
   if(cv.width!==o.pw||cv.height!==o.ph){cv.width=o.pw;cv.height=o.ph}
   gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.viewport(0,0,o.pw,o.ph);u=use('b');gl.uniform2f(u.uV,o.s,0);gl.uniform4f(u.uD,o.pw,o.ph,o.dx,o.dy);bind(u,{uC:rt.p.t});full();

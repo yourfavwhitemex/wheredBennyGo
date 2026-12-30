@@ -86,7 +86,7 @@ function groundOf(L){const key=L.id+W0;let g=grounds.get(key);if(!g){g=mk(W0,H0)
 // one shared set of attention-grabber sprites
 let SH=null;const PLANES=['BENNY IS NOT HERE','EAT AT JOE’S SECOND CART','LOOK UP, NOT AT HIM','HI MOM'];
 function sheets(){return SH||(SH={ufo:ufoSprite(),planes:PLANES.map(planeSprite),arrows:['HIM!','HERE!','BENNY?'].map(t=>[arrowSprite(t,0),arrowSprite(t,1)]),tubes:['#e8442e','#1f7fd6','#f27a1a'].map(tubeFrames),dogs:[DOG,BDOG].map(animal),fly:[BATS,GULLS].map(F=>[F.map(x=>strSprite(x)),F.map(x=>strSprite(x,true))]),rise:(()=>{const p=suit({top:'#2b2b3a',pat:'bones',bottom:'#2b2b3a',hat:'skull',skin:'#f7f5ff',hairStyle:'bald',shoe:'#f7f5ff'});return{p,sh:personSheet(p)}})(),conga:[{top:'#e8a04c',pat:'hotdog',hat:'dogtop',bottom:'#2b2b3a',hairStyle:'short'},{top:'#ffffff',pat:'chicken',hat:'comb',bottom:'#ffa51f',shoe:'#ffa51f',hairStyle:'short'},{top:'#f2f0e6',pat:'astro',bottom:'#f2f0e6',hat:'helmet',shoe:'#c9c4c0'}].map(o=>{const p=suit(o);return{p,sh:personSheet(p)}})})}
-const TUBES={swap:[[190,400,0],[600,600,1],[470,960,2]],beach:[[372,640,2],[694,700,1]],arcade:[],fair:[[140,500,0],[584,500,1]],rain:[[414,470,0],[692,724,1]],finale:[[288,300,0],[440,820,1]]};
+const TUBES={swap:[[58,690,0],[668,690,1],[360,1004,2]],beach:[[372,640,2],[694,700,1]],arcade:[],fair:[[140,500,0],[584,500,1]],rain:[[414,470,0],[692,724,1]],finale:[[288,300,0],[440,820,1]]};
 function layout(L){const R=seeded(L.id.length*37+11),out=[];
   L.props((k,x,y,o={})=>{
     if(k==='ferris'){out.push({k,x,y,w:150,h:176,l:x-75,t:y-176,poi:1,fw:120,fd:26});return}
