@@ -6,6 +6,9 @@ const cv=$('cv'),ctx=cv.getContext('2d',{alpha:false}),buf=mk(8,8);let b=buf.get
 const C=8;let GW=W0/C,GH=H0/C,HW=W0/16|0;const TOP={swap:46,beach:216,arcade:120,fair:44,rain:208,grave:106,finale:26};
 const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
 const img={};let cw=0,ch=0,dpr=1;
+// inside an X post the game runs in a small square frame (?x=1). XP is on while the frame really is that small and square;
+// if X opens it full screen instead, the normal layout takes over.
+const INX=/[?&]x\b/.test(location.search);let XP=false;
 const cam={x:W0/2,y:H0/2,z:2,vx:0,vy:0};
 let W=null,mode='load',T=0,hud=null;
 const S={i:0,endless:false,left:0,miss:0,got:[],whistles:1,found:0,used:0};
@@ -102,7 +105,7 @@ function layout(L){const out=layoutOf((P,R)=>L.props(P,R),seeded(L.id.length*37+
   return out.sort((a,b)=>a.y-b.y)}
 // tall map for an upright screen, wide map for a sideways one
 const RAIL=()=>ch<560?108:124;
-const wantLand=()=>cw>ch,wantAspect=()=>(cw-2*RAIL())/ch;
+const wantLand=()=>XP||cw>ch,wantAspect=()=>XP?cw/(ch-XB[0]-XB[1]):(cw-2*RAIL())/ch,XB=[48,58];
 function shape(){setShape(wantLand(),wantAspect());GW=W0/C;GH=H0/C;HW=W0/16|0}
 function build(i,opt={}){
   shape();const L=levelFor(i),w={L,i,land:isLand,W0,H0,opt,props:layout(L),ppl:[],pois:[],hides:[],fields:[],fx:[],t:0,dance:0,danceT:14,fwT:4,flash:0,bolt:rnd(6,14),thunder:0};
@@ -356,7 +359,7 @@ function drawIris(vw,vh,cx,cy,r){b.fillStyle='#171420';for(let y=0;y<vh;y++){con
   b.fillStyle='rgba(23,20,32,.5)';if(y&1){b.fillRect(cx-q,y,4,1);b.fillRect(cx+q-4,y,4,1)}else{b.fillRect(cx-q,y,2,1);b.fillRect(cx+q-2,y,2,1)}b.fillStyle='#171420'}}}
 
 /* ---------- camera and touch ---------- */
-const MG=()=>wantLand()?[4,4,RAIL(),RAIL()]:[70,112,0,0]; // room the controls take: top, bottom, left, right
+const MG=()=>XP?[XB[0],XB[1],0,0]:wantLand()?[4,4,RAIL(),RAIL()]:[70,112,0,0]; // room the controls take: top, bottom, left, right
 const zFit=()=>{const m=MG();return Math.min((cw-m[2]-m[3])/W0,(ch-m[0]-m[1])/H0)},zClose=()=>Math.max(1.6*zFit(),Math.round((Math.min(cw,ch)<600?5/3:2)*dpr)/dpr),isWide=()=>cam.z<zFit()+(zClose()-zFit())*.35;
 const snapZ=z=>z<zFit()*1.12?zFit():z*dpr<2.5?z:Math.round(z*dpr)/dpr;
 const zMin=zFit,zMax=()=>Math.max(4,zClose()*1.5);
@@ -371,7 +374,7 @@ function turned(){const w=W;if(!w||!['title','intro','play','pause'].includes(mo
   const n=build(w.i,Object.assign({},w.opt,{keys:w.keys}));n.t=0;n.total=w.total;n.evT=Math.max(2,w.evT);n.last=w.last;
   w.extras.forEach((e,k)=>{const q=n.extras[k];if(e.got)q.got=1;if(e.job){q.n=e.n;let c=e.got?99:e.n;for(const p of n.ppl)if(p.ms===q&&c-->0){p.got=1;p.balloon=null}}});
   for(const o of bubs)o.t=0;W=n;iris=null;glide=null;cam.z=mode==='title'||mode==='intro'?zClose():zFit();cam.x=W0/2;cam.y=H0/2;clampCam();zi=null;zoomIcon();if(!$('hud').hidden)tray();if(mode==='pause')draw(0)}
-function resize(){clearTimeout(turnT);turnT=setTimeout(turned,220);dpr=Math.min(3,devicePixelRatio||1);cw=innerWidth;ch=innerHeight;cv.width=cw*dpr;cv.height=ch*dpr;cam.z=clamp(cam.z,zMin(),zMax());clampCam();if(W&&W.box&&W.land===wantLand()){const v=viewBox(),b=W.box;if(v.x0<b.x0||v.y0<b.y0||v.x1>b.x1||v.y1>b.y1)skirt(W)}if(!$('board').hidden)paintBoard()}
+function resize(){clearTimeout(turnT);turnT=setTimeout(turned,220);dpr=Math.min(3,devicePixelRatio||1);cw=innerWidth;ch=innerHeight;XP=INX&&cw/ch>.8&&cw/ch<1.45&&Math.max(cw,ch)<=820;document.documentElement.classList.toggle('xp',XP);cv.width=cw*dpr;cv.height=ch*dpr;cam.z=clamp(cam.z,zMin(),zMax());clampCam();if(W&&W.box&&W.land===wantLand()){const v=viewBox(),b=W.box;if(v.x0<b.x0||v.y0<b.y0||v.x1>b.x1||v.y1>b.y1)skirt(W)}if(!$('board').hidden)paintBoard()}
 const toW=(x,y)=>[cam.x+(x-cw/2)/cam.z,cam.y+(y-ch/2)/cam.z];
 function zoomAt(z,x,y){const[a,c]=toW(x,y);cam.z=clamp(z,zMin(),zMax());cam.x=a-(x-cw/2)/cam.z;cam.y=c-(y-ch/2)/cam.z;clampCam()}
 const pt=new Map();let pinch=0,tap=null;
@@ -391,7 +394,7 @@ const up=e=>{const p=pt.get(e.pointerId);if(!p)return;pt.delete(e.pointerId);if(
     else if(ok&&!tap.skip){const[x,y]=toW(e.clientX,e.clientY);if(isWide())zoomTap(e,zClose(),clamp(x,0,W0),clamp(y,0,H0),1);else{const hit=pickAt(x,y);if(hit&&!(hit.hold>.4))hit.hold=.4;pend={x:e.clientX,y:e.clientY,hit,w:W,id:setTimeout(flushTap,DBL)}}}
     tap=null;zoomIcon()}else tap=null};
 cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
-addEventListener('wheel',e=>{if(mode!=='play')return;glide=null;zoomAt(cam.z*Math.exp(-clamp(e.deltaY,-60,60)*.0045),e.clientX,e.clientY);cam.wt=.18;zoomIcon()},{passive:true});
+addEventListener('wheel',e=>{if(mode!=='play')return;if(INX){if(e.deltaY>0&&cam.z<=zFit()*1.01)return;e.preventDefault()}glide=null;zoomAt(cam.z*Math.exp(-clamp(e.deltaY,-60,60)*.0045),e.clientX,e.clientY);cam.wt=.18;zoomIcon()},{passive:!INX});
 const keys={};addEventListener('keydown',e=>{keys[e.key.toLowerCase()]=1;if(e.key==='Escape'||e.key==='p'){if(mode==='play')pause();else if(mode==='pause')resume()}if(e.key==='m'||e.key==='z')toggleZoom();if(e.key===' '&&mode==='play'){e.preventDefault();whistle()}});addEventListener('keyup',e=>keys[e.key.toLowerCase()]=0);addEventListener('blur',()=>{for(const k in keys)keys[k]=0;if(mode==='play'&&document.hidden)pause()});
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&mode==='play')pause()});
 
@@ -511,10 +514,12 @@ function fxPanel(){const qs=$('fxq');qs.textContent='';['Low','Medium','High'].f
   $('fxnote').textContent=!GLR.ok?'This device can’t run the new lighting, so you’re seeing the classic look.':classic?'Classic look is on. Tap any effect to switch back.':GLR.eff<GLR.q?'Running a step lower right now to keep your phone smooth.':GLR.q===0?'Low skips soft shadows, reflections, light beams and motion blur.':'Changes show behind this flyer right away.'}
 const mL=()=>$('bmild').textContent='Mayhem: '+(mild?'mild':'full');$('bmild').onclick=()=>{mild=!mild;try{localStorage.setItem('benny-chaos',mild?'mild':'full')}catch(e){}mL()};mL();
 $('bfx').onclick=()=>{$('pause').hidden=true;$('fxp').hidden=false;fxPanel()};$('fxback').onclick=()=>{$('fxp').hidden=true;$('pause').hidden=false};$('fxall').onclick=()=>{GLR.on.fill(1);GLR.persist();setLook(false);fxPanel()};$('fxnone').onclick=()=>{setLook(true);fxPanel()};
-$('bplay').onclick=()=>{Snd.play('click');Object.keys(save.stars).length?board():intro(0)};$('bend').onclick=()=>{Snd.play('click');endless()};$('bback').onclick=()=>title();$('bpause').onclick=pause;$('bzoom').onclick=toggleZoom;$('bresume').onclick=resume;$('brestart').onclick=()=>S.endless?endless():intro(S.i);$('bquit').onclick=board;
+$('bplay').onclick=()=>{Snd.play('click');if(Object.keys(save.stars).length)board();else{intro(0);if(XP)start()}};$('bend').onclick=()=>{Snd.play('click');endless()};$('bback').onclick=()=>title();$('bpause').onclick=pause;$('bzoom').onclick=toggleZoom;$('bresume').onclick=resume;$('brestart').onclick=()=>S.endless?endless():intro(S.i);$('bquit').onclick=board;
 const sndL=()=>document.querySelectorAll('[data-snd]').forEach(e=>e.textContent='Sound: '+(Snd.on?'on':'off'));document.querySelectorAll('[data-snd]').forEach(e=>e.onclick=()=>{Snd.toggle();sndL()});sndL();
 function title(){setup(build(0,{demo:1}));mode='title';show('title')}
 addEventListener('resize',resize);
-Promise.all([['props','props.png'],['emotes','emotes.png'],['props_a','props_a.png'],['props_n','props_n.png'],['props_m','props_m.png'],['skies','skies.png'],...Object.keys(FX).map(k=>['fx_'+k,'fx_'+k+'.png'])].map(([k,u])=>new Promise(r=>{const i=new Image();i.onload=r;i.onerror=r;i.src=u;img[k]=i}))).then(()=>document.fonts?Promise.race([Promise.all([document.fonts.load('20px "Jersey 25"'),document.fonts.load('20px "Jersey 10"')]),new Promise(r=>setTimeout(r,1500))]):0).catch(()=>0).then(()=>{resize();icons();GLR.init(glc,img);setLook(classic);fxPanel();portrait($('bphoto'));Snd.music('t_theme',false);title();$('load').hidden=true;requestAnimationFrame(frame)});
+if(INX){new IntersectionObserver(([e])=>{const away=e.intersectionRatio<.35;if(away&&mode==='play')pause();Snd.hush(away)},{threshold:[0,.35,.7]}).observe(document.documentElement);
+  addEventListener('keydown',e=>{if(mode==='play'&&/^(Arrow|\s)/.test(e.key))e.preventDefault()})}
+Promise.all([['props','props.png'],['emotes','emotes.png'],['props_a','props_a.png'],['props_n','props_n.png'],['props_m','props_m.png'],['skies','skies.png'],...Object.keys(FX).map(k=>['fx_'+k,'fx_'+k+'.png'])].map(([k,u])=>new Promise(r=>{const i=new Image();i.onload=r;i.onerror=r;if(INX)i.crossOrigin='anonymous';i.src=u;img[k]=i}))).then(()=>document.fonts?Promise.race([Promise.all([document.fonts.load('20px "Jersey 25"'),document.fonts.load('20px "Jersey 10"')]),new Promise(r=>setTimeout(r,1500))]):0).catch(()=>0).then(()=>{resize();icons();GLR.init(glc,img);setLook(classic);fxPanel();portrait($('bphoto'));if(!INX)Snd.music('t_theme',false);title();$('load').hidden=true;requestAnimationFrame(frame)});
 if(/[?&]dev\b/.test(location.search))window.__g={EXTRA,JOBS,blast,EV,setLook,GLR,toWorld:toW,get W(){return W},cam,S,get mode(){return mode},intro,start,endless,board,build,tick,save,set left(v){S.left=v},grab,LEVELS};
 }

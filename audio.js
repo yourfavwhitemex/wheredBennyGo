@@ -18,7 +18,8 @@ const Snd=(()=>{let ac,master,mus,musG,rainSrc,rainG,want=null,raw={},buf={};let
   function toggle(){on=!on;try{localStorage.setItem('benny-sound',on?'on':'off')}catch(e){}if(ac)master.gain.value=on?1:0;return on}
   addEventListener('pointerup',unlock,true);addEventListener('keydown',unlock,true);
   document.addEventListener('visibilitychange',()=>{if(ac)document.hidden?ac.suspend():ac.resume().catch(()=>{})});
-  names.forEach(get);
+  if(!/[?&]x\b/.test(location.search))names.forEach(get); // in an X post nothing extra loads until the first tap
+  const hush=h=>{if(ac)h?ac.suspend():document.hidden||ac.resume().catch(()=>{})};
   // keys: the coin rattle pitched up plus two bright pings
   const jingle=(v,pan)=>{if(!ac||!on)return;play('jingle',{v:v*1.5,pan,rate:1.55});const t=ac.currentTime;[3136,3951,2637].forEach((f,i)=>{const o=ac.createOscillator(),g=ac.createGain();o.type='triangle';o.frequency.value=f;g.gain.setValueAtTime(0,t);g.gain.setValueAtTime(v*.13,t+i*.075+.01);g.gain.exponentialRampToValueAtTime(.0001,t+i*.075+.2);o.connect(g);
     if(ac.createStereoPanner){const p=ac.createStereoPanner();p.pan.value=pan;g.connect(p);p.connect(master)}else g.connect(master);o.start(t);o.stop(t+.5)})};
@@ -26,4 +27,4 @@ const Snd=(()=>{let ac,master,mus,musG,rainSrc,rainG,want=null,raw={},buf={};let
   const noise=()=>{const b=ac.createBuffer(1,ac.sampleRate*1.4,ac.sampleRate),d=b.getChannelData(0);let v=0;for(let i=0;i<d.length;i++){if(i%5===0)v=Math.random()*2-1;d[i]=v}return b};let nz;
   const boom=(v=1,pan=0)=>{if(!ac||!on)return;const t=ac.currentTime;nz=nz||noise();const s=ac.createBufferSource(),f=ac.createBiquadFilter(),g=ac.createGain(),o=ac.createOscillator(),q=ac.createGain();s.buffer=nz;f.type='lowpass';f.frequency.setValueAtTime(4200,t);f.frequency.exponentialRampToValueAtTime(140,t+1);g.gain.setValueAtTime(.62*v,t);g.gain.exponentialRampToValueAtTime(.001,t+1.25);o.type='square';o.frequency.setValueAtTime(130,t);o.frequency.exponentialRampToValueAtTime(28,t+.5);q.gain.setValueAtTime(.3*v,t);q.gain.exponentialRampToValueAtTime(.001,t+.6);let out=master;if(ac.createStereoPanner){out=ac.createStereoPanner();out.pan.value=pan*.8;out.connect(master)}s.connect(f);f.connect(g);g.connect(out);o.connect(q);q.connect(out);s.start(t);s.stop(t+1.3);o.start(t);o.stop(t+.62)};
   const tones=(fs,step,v=.08,type='square')=>{if(!ac||!on)return;const t=ac.currentTime;fs.forEach((f,i)=>{const o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.value=f;g.gain.setValueAtTime(v,t+i*step);g.gain.exponentialRampToValueAtTime(.0008,t+i*step+step*.95);o.connect(g);g.connect(master);o.start(t+i*step);o.stop(t+i*step+step)})};
-  return{boom,tones,play,music,jingle,whistle,duck,toggle,get on(){return on}}})();
+  return{boom,tones,play,music,jingle,whistle,duck,toggle,hush,get on(){return on}}})();

@@ -36,3 +36,7 @@ Plain HTML and JavaScript, no build step. To run it on a computer, serve the fol
 - Skies: Poly Haven (CC0)
 - Explosions, confetti and fireworks: [pixelfx](https://github.com/patch-gg/pixelfx) (MIT)
 - Type: Jersey 10 and Jersey 25 (SIL Open Font License)
+
+## Playing inside an X post
+
+Post `https://benny.victorianuestra.com/x/`. That page carries X's Player Card tags, which point at `/?x=1`, a compact version of the game for a small square frame. X remembers each link's card, so after changing the cover or tags, post `/x/?v=2` (then 3, and so on).
