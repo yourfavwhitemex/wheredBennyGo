@@ -39,4 +39,4 @@ Plain HTML and JavaScript, no build step. To run it on a computer, serve the fol
 
 ## Playing inside an X post
 
-Post `https://benny.victorianuestra.com/x/`. That page carries X's Player Card tags, which point at `/?x=1`, a compact version of the game for a small square frame. X remembers each link's card, so after changing the cover or tags, post `/x/?v=2` (then 3, and so on).
+Post `https://benny.victorianuestra.com/` or `https://benny.victorianuestra.com/x/`. Both pages carry X's Player Card tags, which point at `/?x=1`, a compact version of the game for a small square frame. X remembers each link's card, so after changing the cover or tags, add `?v=2` to the link (then 3, and so on).
