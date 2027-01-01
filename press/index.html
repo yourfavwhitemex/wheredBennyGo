@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Where'd Benny Go? Media Kit</title>
+<meta name="description" content="Trailers, screenshots, logo, key art, fact sheet and ready-to-use copy for Where'd Benny Go?, a free browser game by MexGaming.">
+<meta name="theme-color" content="#171420">
+<meta property="og:type" content="website"><meta property="og:title" content="Where'd Benny Go? Media Kit"><meta property="og:description" content="Trailers, screenshots, logo, key art and fact sheet."><meta property="og:image" content="https://benny.victorianuestra.com/press/keyart.jpg"><meta property="og:url" content="https://benny.victorianuestra.com/press/"><meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/png" href="../icon-192.png">
+<style>
+@font-face{font-family:'Jersey 10';src:url(../jersey-10-latin-400-normal.woff2) format('woff2');font-display:swap}
+@font-face{font-family:'Jersey 25';src:url(../jersey-25-latin-400-normal.woff2) format('woff2');font-display:swap}
+:root{--ink:#171420;--night:#211c30;--yel:#ffe100;--lime:#b4f02a;--pink:#ff6fb0;--blue:#4fc8ff;--org:#ff9a2e;--mint:#7df0b8;--vio:#b08cff;--red:#e8442e;--pap:#fffdf2}
+*{box-sizing:border-box}html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--ink);color:#fff;font:24px/1.28 'Jersey 10',ui-monospace,monospace}
+h1,h2,h3,p{margin:0}h2,h3,.btn{font-family:'Jersey 25','Jersey 10',sans-serif;font-weight:400;line-height:1;text-wrap:balance}
+h2{font-size:clamp(40px,7vw,60px);margin-bottom:24px}h3{font-size:32px;margin-bottom:8px}
+a{color:var(--yel)}a:focus-visible,button:focus-visible,.shots:focus-visible{outline:4px solid var(--lime);outline-offset:4px}
+.wrap{max-width:1160px;margin:0 auto;padding:0 20px}
+section{padding:60px 0}section:nth-of-type(odd){background:var(--night)}
+/* stepped pixel corners, like the flyers in the game */
+.px{--s:5px;clip-path:polygon(0 var(--s),var(--s) var(--s),var(--s) 0,calc(100% - var(--s)) 0,calc(100% - var(--s)) var(--s),100% var(--s),100% calc(100% - var(--s)),calc(100% - var(--s)) calc(100% - var(--s)),calc(100% - var(--s)) 100%,var(--s) 100%,var(--s) calc(100% - var(--s)),0 calc(100% - var(--s)))}
+header{position:relative;background:var(--ink) url(previews/back.webp) center top/cover no-repeat;padding:42px 0 56px;isolation:isolate}
+header::before{content:"";position:absolute;inset:0;background:linear-gradient(rgba(23,20,32,.6),rgba(23,20,32,.74) 55%,var(--ink));z-index:-1}
+.logo{display:block;width:min(620px,88vw);height:auto;margin:0 auto 14px;image-rendering:pixelated}
+.lead{text-align:center;font:clamp(27px,5vw,38px)/1.06 'Jersey 25',sans-serif;margin:0 auto 24px;max-width:22em;text-wrap:balance;text-shadow:0 3px 0 var(--ink)}
+.btns{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;margin-bottom:38px}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:52px;padding:4px 20px 11px;border:0;background:#fff;color:var(--ink);font-size:27px;text-decoration:none;cursor:pointer}
+.btn:hover{background:var(--lime)}.btn.go{background:var(--lime)}.btn.zip{background:var(--yel)}.btn.go:hover,.btn.zip:hover{background:#fff}
+.hero{display:grid;grid-template-columns:minmax(0,1.9fr) minmax(0,1fr);gap:26px;align-items:start}
+video{display:block;width:100%;height:auto;background:#000;border:6px solid var(--ink);outline:6px solid var(--yel)}
+.wide video{aspect-ratio:16/9}.tall video{aspect-ratio:9/16}
+.fly{color:var(--ink);background:var(--c,var(--yel));padding:22px 20px 22px}.fly a{color:var(--ink)}
+.facts .lost{display:block;background:var(--ink);color:var(--yel);font:54px/1 'Jersey 25',sans-serif;text-align:center;padding:2px 0 14px;margin-bottom:12px}
+dl{margin:0 0 10px;display:grid;grid-template-columns:auto 1fr;gap:3px 14px;line-height:1.12}dt{opacity:.72}dd{margin:0}
+.g3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px}.g2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:34px 26px;align-items:start}
+.copy{grid-template-columns:minmax(0,1fr) minmax(0,1.35fr) minmax(0,2.1fr)}.copy .fly{display:flex;flex-direction:column;gap:12px;--c:var(--pap)}.copy p{flex:1}.copy .btn{background:var(--ink);color:#fff;align-self:flex-start}.copy .btn:hover{background:#3b3350}
+.two{display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);gap:40px;align-items:center}.two .btn{margin-top:20px}.two p{max-width:30em}
+.shots{display:flex;gap:16px;overflow-x:auto;scroll-snap-type:x proximity;padding:6px 6px 20px;scrollbar-color:var(--yel) transparent}
+.shots a{flex:none;scroll-snap-align:start;display:block}.shots img{display:block;height:min(440px,62vh);width:auto;border:5px solid var(--ink);background:#000}
+figure{margin:0}figure>img{display:block;width:100%;height:auto}
+.chk{background:repeating-conic-gradient(#352d4b 0 25%,#2a2340 0 50%) 0 0/32px 32px;padding:26px;display:grid;place-items:center}.chk img{display:block;max-width:100%;height:auto;image-rendering:pixelated}
+figcaption{display:flex;justify-content:space-between;align-items:center;gap:10px 16px;flex-wrap:wrap;margin-top:12px}
+.note{opacity:.78;margin-top:4px}
+footer{padding:40px 0 60px;background:var(--ink);font-size:21px;color:#cfc8de}
+@media(max-width:860px){body{font-size:23px}.hero,.g3,.g2,.two,.copy{grid-template-columns:minmax(0,1fr)}.two .tall{max-width:280px;margin:0 auto}section{padding:46px 0}.btn{font-size:25px}}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <h1><img class="logo" src="previews/logo.png" width="876" height="344" alt="Where'd Benny Go? media kit"></h1>
+  <p class="lead">He has the car keys. Find him in a crowd that never stops moving.</p>
+  <div class="btns"><a class="btn go px" href="https://benny.victorianuestra.com/">Play the game</a><a class="btn zip px" href="whered-benny-go-media-kit.zip" download>Download the kit</a></div>
+  <div class="hero">
+    <div class="wide"><video controls playsinline preload="metadata" poster="poster.jpg" src="trailer.mp4" aria-label="Where'd Benny Go? trailer, 35 seconds"></video></div>
+    <aside class="fly px facts"><span class="lost">LOST</span>
+      <dl><dt>Name</dt><dd>Where’d Benny Go?</dd><dt>By</dt><dd>MexGaming</dd><dt>Genre</dt><dd>Find-him puzzle, arcade</dd><dt>Plays on</dt><dd>Web browser, phone and computer</dd><dt>Price</dt><dd>Free, no account</dd><dt>Out</dt><dd>December 2026</dd><dt>Places</dt><dd>Seven, plus an endless hunt</dd><dt>At</dt><dd><a href="https://benny.victorianuestra.com/">benny.victorianuestra.com</a></dd></dl>
+      <a href="factsheet.txt">Fact sheet as text</a></aside>
+  </div>
+</div></header>
+
+<section><div class="wrap"><h2>Words you can use</h2><div class="g3 copy" id="copy"></div></div></section>
+
+<section><div class="wrap"><h2>How it works</h2><div class="g3">
+  <div class="fly px" style="--c:var(--yel)"><h3>Nobody holds still</h3><p>The whole map starts on screen. Tap to zoom in, drag to look around, tap a person to grab them. Wrong guy? Minus five seconds.</p></div>
+  <div class="fly px" style="--c:var(--pink)"><h3>Listen for the keys</h3><p>Benny’s keys jingle while he walks. They get louder when you’re close and shift left or right toward him.</p></div>
+  <div class="fly px" style="--c:var(--blue)"><h3>Mayhem</h3><p>UFOs, sky pirates, a tornado, falling tacos and a giant chicken are all there to make you look the wrong way.</p></div>
+  <div class="fly px" style="--c:var(--org)"><h3>He never notices</h3><p>When something blows up, everyone panics except Benny. The one calm guy is your clue.</p></div>
+  <div class="fly px" style="--c:var(--mint)"><h3>New missions every game</h3><p>Three random people or things to find each time: a runaway wiener dog, a kid with a giant bear, fake Bennys.</p></div>
+  <div class="fly px" style="--c:var(--vio)"><h3>Everybody is Benny</h3><p>The last place is a park full of people dressed as him. Everyone else got something wrong: no mustache, the wrong shorts, no fanny pack.</p></div>
+</div></div></section>
+
+<section><div class="wrap two"><div class="tall"><video controls playsinline preload="metadata" poster="poster-vertical.jpg" src="trailer-vertical.mp4" aria-label="Vertical trailer, 35 seconds"></video></div>
+  <div><h2>For phones</h2><p>The same trailer, filmed again upright so nothing gets cropped. It’s sized for Reels, TikTok, Shorts and Stories.</p><p style="margin-top:14px">Posting about it on X? <a href="https://benny.victorianuestra.com/x/">benny.victorianuestra.com/x/</a> shows up as a playable card.</p><a class="btn px" href="trailer-vertical.mp4" download>Vertical trailer, 1080×1920</a><br><a class="btn px" href="trailer.mp4" download>Wide trailer, 1920×1080</a></div></div></section>
+
+<section><div class="wrap"><h2>Screenshots</h2><div class="shots" id="shots" tabindex="0" role="group" aria-label="Screenshots, scroll sideways"></div><p class="note">Tap one for the full-size PNG. Wide shots are 1920×1080, phone shots are 1170×2532.</p></div></section>
+
+<section><div class="wrap"><h2>Logo and art</h2><div class="g2">
+  <figure><div class="chk"><img src="previews/logo.png" width="876" height="344" loading="lazy" alt="Where'd Benny Go? logo: chunky yellow letters with a lime bucket hat on the O"></div><figcaption><span>Logo, transparent PNG</span><a class="btn px" href="logo.png" download>Download</a></figcaption></figure>
+  <figure><div class="chk"><img src="previews/benny.png" width="384" height="312" loading="lazy" alt="Benny: lime bucket hat, mustache, purple windbreaker, holding up the car keys"></div><figcaption><span>Benny, transparent PNG</span><a class="btn px" href="benny.png" download>Download</a></figcaption></figure>
+  <figure><img src="previews/keyart.webp" width="1200" height="675" loading="lazy" alt="Key art: Benny looks the other way while the swap meet explodes behind him"><figcaption><span>Key art, 1920×1080</span><a class="btn px" href="keyart.png" download>Download</a></figcaption></figure>
+  <figure><img src="previews/banner.webp" width="1500" height="500" loading="lazy" alt="Wide banner with the logo and Benny"><figcaption><span>Banner, 3000×1000</span><a class="btn px" href="banner.png" download>Download</a></figcaption></figure>
+  <figure><img src="previews/square.webp" width="1080" height="1080" loading="lazy" alt="Square picture of the crowded swap meet with the line He's in this picture, find him"><figcaption><span>Square, 1080×1080. He’s in there.</span><a class="btn px" href="square.jpg" download>Download</a></figcaption></figure>
+  <figure><img src="icon-512.png" width="512" height="512" loading="lazy" style="max-width:240px" alt="App icon"><figcaption><span>App icon, 512×512</span><a class="btn px" href="icon-512.png" download>Download</a></figcaption></figure>
+</div></div></section>
+
+<footer><div class="wrap">WHERE’D BENNY GO?, A MEXGAMING GAME. You may use the trailers, screenshots, logo and art here in coverage of the game. Benny and everyone in the crowd are made up. Music: original, made for this game. Voice blips: HAP 8-Bit SFX &amp; Music Pack, Hunter Audio Production, licensed for this game; please don’t reuse the audio on its own. Rain and thunder: Weather Elements Freebie, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Props: Kenney and KayKit. Other sounds and emotes: Kenney. Skies: Poly Haven. Explosions: pixelfx (MIT). Type: Jersey 10 and Jersey 25 (OFL). &nbsp;<a href="https://play.victorianuestra.com/#media">More media kits</a></div></footer>
+<script>
+const $=s=>document.querySelector(s);
+const SHOTS=[['11-mayhem','Mayhem at the swap meet: explosions, giant donuts and a panicking crowd'],['02-swap-meet','The swap meet, whole map'],['14-zoomed-in-phone','Phone: zoomed in on the lowrider show'],['10-chickenzilla','A giant chicken walks down the boardwalk'],['07-haunted-graveyard','The haunted graveyard at night'],['09-ufo','A UFO lifts someone out of the swap meet'],['17-found-him-phone','Phone: Found him in 12 seconds'],['04-arcade-dance-floor','The arcade during a dance song, lasers on'],['03-boardwalk','The boardwalk'],['16-graveyard-phone','Phone: the graveyard path'],['05-county-fair','The county fair at night'],['06-block-party','The rained-out block party'],['15-flyer-phone','Phone: the graveyard flyer with three side missions'],['08-everybody-is-benny','Everybody is Benny: the whole park is dressed like him'],['13-whole-map-phone','Phone: the whole swap meet'],['01-title-screen','Title screen: the LOST flyer'],['12-title-phone','Phone: title screen']];
+$('#shots').innerHTML=SHOTS.map(([n,a])=>`<a href="shots/${n}.png"><img src="previews/${n}.webp" height="640" ${n.includes('phone')?'width="296"':'width="1138"'} style="width:auto" alt="${a}" loading="lazy"></a>`).join('');
+fetch('factsheet.txt').then(r=>r.text()).then(t=>{
+  const C=['SHORT','MEDIUM','LONG'].map(k=>[k[0]+k.slice(1).toLowerCase(),(t.match(new RegExp('\\n'+k+'\\r?\\n([^\\n]+)'))||[])[1]||'']);
+  $('#copy').innerHTML=C.map(([k],i)=>`<div class="fly px"><h3>${k}</h3><p id="c${i}"></p><button class="btn px" data-i="${i}">Copy</button></div>`).join('');
+  C.forEach(([,x],i)=>$('#c'+i).textContent=x);
+  $('#copy').onclick=async e=>{const b=e.target.closest('button');if(!b)return;try{await navigator.clipboard.writeText(C[b.dataset.i][1]);b.textContent='Copied'}catch{b.textContent='Select the text to copy'}setTimeout(()=>b.textContent='Copy',1800)};
+});
+</script>
+</body>
+</html>

@@ -24,6 +24,7 @@ Plain HTML and JavaScript, no build step. To run it on a computer, serve the fol
 | `art.js` | Draws every person, costume and animal |
 | `gl.js` | Lighting and effects |
 | `audio.js`, `snd/` | Songs and sounds |
+| `press/` | Media kit |
 | `data.js`, `*.png` | Sprite sheets and where things sit on them |
 
 ## Credits
@@ -36,6 +37,10 @@ Plain HTML and JavaScript, no build step. To run it on a computer, serve the fol
 - Skies: Poly Haven (CC0)
 - Explosions, confetti and fireworks: [pixelfx](https://github.com/patch-gg/pixelfx) (MIT)
 - Type: Jersey 10 and Jersey 25 (SIL Open Font License)
+
+## Media kit
+
+https://benny.victorianuestra.com/press/ has two 35-second trailers of real gameplay (wide and vertical), 17 screenshots, the logo, key art, banner, a Benny cutout, a fact sheet and ready-to-paste descriptions, plus one zip of everything.
 
 ## Playing inside an X post
 
